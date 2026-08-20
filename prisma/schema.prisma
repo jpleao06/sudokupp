@@ -1,0 +1,155 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Edicao {
+  id           String               @id @default(uuid())
+  numero       Int                  @unique
+  nome         String
+  slug         String               @unique
+  descricao    String?
+  logoUrl      String?
+  dataInicio   DateTime
+  dataFim      DateTime?
+  local        String               @default("Brasília/DF")
+  status       String               @default("RASCUNHO") // RASCUNHO, INSCRICOES, EM_ANDAMENTO, FINALIZADA
+  ativa        Boolean              @default(true)
+  criadoEm     DateTime             @default(now())
+  atualizadoEm DateTime             @updatedAt
+  participacoes ParticipacaoEquipe[]
+  partidas     Partida[]
+}
+
+model Equipe {
+  id           String               @id @default(uuid())
+  nome         String
+  nomeCurto    String
+  slug         String               @unique
+  escudoUrl    String?
+  criadoEm     DateTime             @default(now())
+  atualizadoEm DateTime             @updatedAt
+  participacoes ParticipacaoEquipe[]
+  partidasCasa Partida[]            @relation("EquipeCasa")
+  partidasVisitante Partida[]       @relation("EquipeVisitante")
+  partidasVencidas Partida[]        @relation("Vencedor")
+  gols         Gol[]
+  cartoes      Cartao[]
+}
+
+model ParticipacaoEquipe {
+  id        String   @id @default(uuid())
+  edicaoId  String
+  equipeId  String
+  grupo     String   // A, B, C, D
+  seed      Int?
+  criadoEm  DateTime @default(now())
+
+  edicao   Edicao   @relation(fields: [edicaoId], references: [id], onDelete: Cascade)
+  equipe   Equipe   @relation(fields: [equipeId], references: [id], onDelete: Cascade)
+  atletas  Atleta[]
+
+  @@unique([edicaoId, equipeId])
+}
+
+model Atleta {
+  id             String             @id @default(uuid())
+  participacaoId String
+  nome           String
+  numeroCamisa   Int?
+  ativo          Boolean            @default(true)
+  criadoEm       DateTime           @default(now())
+  atualizadoEm   DateTime           @updatedAt
+
+  participacao ParticipacaoEquipe @relation(fields: [participacaoId], references: [id], onDelete: Cascade)
+  gols         Gol[]
+  cartoes      Cartao[]
+  suspensoes   Suspensao[]
+}
+
+model Partida {
+  id                 String      @id @default(uuid())
+  edicaoId           String
+  fase               String      // GRUPOS, QUARTAS, SEMIFINAL, FINAL
+  grupo              String?     // A, B, C, D
+  rodada             Int?
+  chaveIdentificador String?     // QF1, QF2, QF3, QF4, SF1, SF2, FINAL
+  dataHora           DateTime
+  local              String?
+  equipeCasaId       String
+  equipeVisitanteId  String
+  placarCasa         Int?
+  placarVisitante    Int?
+  houvePenaltis      Boolean     @default(false)
+  penaltisCasa       Int?
+  penaltisVisitante  Int?
+  vencedorId         String?
+  duracaoPeriodo     String?     @default("2x15m")
+  status             String      @default("AGENDADA") // AGENDADA, EM_ANDAMENTO, ENCERRADA, ADIADA, CANCELADA
+  criadoEm           DateTime    @default(now())
+  atualizadoEm       DateTime    @updatedAt
+
+  edicao             Edicao      @relation(fields: [edicaoId], references: [id], onDelete: Cascade)
+  equipeCasa         Equipe      @relation("EquipeCasa", fields: [equipeCasaId], references: [id])
+  equipeVisitante    Equipe      @relation("EquipeVisitante", fields: [equipeVisitanteId], references: [id])
+  vencedor           Equipe?     @relation("Vencedor", fields: [vencedorId], references: [id])
+  gols               Gol[]
+  cartoes            Cartao[]
+  suspensoesOrigem   Suspensao[] @relation("PartidaOrigem")
+  suspensoesCumprimento Suspensao[] @relation("PartidaCumprimento")
+}
+
+model Gol {
+  id        String   @id @default(uuid())
+  partidaId String
+  atletaId  String
+  equipeId  String
+  minuto    Int?
+  criadoEm  DateTime @default(now())
+
+  partida Partida @relation(fields: [partidaId], references: [id], onDelete: Cascade)
+  atleta  Atleta  @relation(fields: [atletaId], references: [id], onDelete: Cascade)
+  equipe  Equipe  @relation(fields: [equipeId], references: [id], onDelete: Cascade)
+}
+
+model Cartao {
+  id        String   @id @default(uuid())
+  partidaId String
+  atletaId  String
+  equipeId  String
+  tipo      String   // AMARELO, VERMELHO
+  minuto    Int?
+  criadoEm  DateTime @default(now())
+
+  partida   Partida    @relation(fields: [partidaId], references: [id], onDelete: Cascade)
+  atleta    Atleta     @relation(fields: [atletaId], references: [id], onDelete: Cascade)
+  equipe    Equipe     @relation(fields: [equipeId], references: [id], onDelete: Cascade)
+  suspensao Suspensao?
+}
+
+model Suspensao {
+  id                   String    @id @default(uuid())
+  atletaId             String
+  cartaoOrigemId       String    @unique
+  partidaOrigemId      String
+  partidaCumprimentoId String?
+  status               String    @default("PENDENTE") // PENDENTE, CUMPRIDA, CANCELADA
+  criadoEm             DateTime  @default(now())
+
+  atleta             Atleta  @relation(fields: [atletaId], references: [id], onDelete: Cascade)
+  cartaoOrigem       Cartao  @relation(fields: [cartaoOrigemId], references: [id], onDelete: Cascade)
+  partidaOrigem      Partida @relation("PartidaOrigem", fields: [partidaOrigemId], references: [id], onDelete: Cascade)
+  partidaCumprimento Partida? @relation("PartidaCumprimento", fields: [partidaCumprimentoId], references: [id], onDelete: SetNull)
+}
+
+model Administrador {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  nome      String
+  senhaHash String
+  criadoEm  DateTime @default(now())
+}
