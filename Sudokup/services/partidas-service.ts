@@ -122,7 +122,7 @@ export async function registrarResultadoPartida(input: LançamentoResultadoInput
   }
 
   // 2. Transação atômica completa para salvar placar, gols, cartões e suspensões
-  return await prisma.$transaction(async tx => {
+  const resultado = await prisma.$transaction(async tx => {
     const partidaAtual = await tx.partida.findUnique({
       where: { id: input.partidaId },
       include: { edicao: true },

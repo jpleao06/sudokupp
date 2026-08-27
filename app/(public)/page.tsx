@@ -5,7 +5,7 @@ import { obterClassificacaoGrupos, obterRankingArtilharia } from '@/services/est
 import { CardPartida } from '@/components/partidas/card-partida';
 import { TabelaClassificacao } from '@/components/classificacao/tabela-classificacao';
 import { RankingArtilharia } from '@/components/artilharia/ranking-artilharia';
-import { Trophy, Calendar, Flame, ChevronRight } from 'lucide-react';
+import { Trophy, Calendar, Flame, ChevronRight, Sparkles, Award, Star } from 'lucide-react';
 
 export const revalidate = 10;
 
@@ -14,130 +14,158 @@ export default async function HomePage() {
   const classificacoes = await obterClassificacaoGrupos();
   const artilheiros = await obterRankingArtilharia();
 
-  const ultimosResultados = partidas.filter(p => p.status === 'ENCERRADA').slice(-4).reverse();
-  const proximosJogos = partidas.filter(p => p.status === 'AGENDADA' || p.status === 'EM_ANDAMENTO').slice(0, 4);
+  const finalMatch = partidas.find(p => p.fase === 'FINAL');
+  const semiMatches = partidas.filter(p => p.fase === 'SEMIFINAL');
+  const ultimosResultados = partidas.filter(p => p.status === 'ENCERRADA').slice(-6).reverse();
 
   return (
-    <div className="space-y-16">
-      {/* Apple Style Hero com Logo Oficial Grande e Meio Apagada à Direita */}
-      <div className="relative rounded-3xl bg-gradient-to-b from-white/[0.07] to-transparent border border-white/[0.08] p-8 sm:p-14 overflow-hidden shadow-2xl">
-        {/* Logo Grande Meio Apagada / Marca d'água no Lado Direito */}
-        <div className="absolute right-[-40px] sm:right-6 top-1/2 -translate-y-1/2 w-64 sm:w-96 md:w-[420px] aspect-square opacity-20 sm:opacity-25 pointer-events-none select-none transition-opacity duration-300">
+    <div className="space-y-14">
+      {/* HERO BANNER - DESTAQUE DO BICAMPEÃO ASA SUL ALL STARS */}
+      <div className="relative rounded-3xl bg-gradient-to-br from-[#FFD60A]/15 via-white/[0.05] to-[#0A84FF]/10 border border-[#FFD60A]/30 p-6 sm:p-12 overflow-hidden shadow-2xl backdrop-blur-xl">
+        {/* Marca d'água de Fundo com Escudo do Campeão */}
+        <div className="absolute right-[-30px] sm:right-4 top-1/2 -translate-y-1/2 w-64 sm:w-80 md:w-[380px] aspect-square opacity-20 sm:opacity-25 pointer-events-none select-none">
           <Image
-            src="/logo.png"
-            alt="SUDOKUP Futsal Logo Fundo"
+            src="/campeoes/escudo-asasul.png"
+            alt="Asa Sul All Stars Escudo Fundo"
             fill
-            className="object-contain"
+            className="object-contain drop-shadow-2xl"
             priority
           />
         </div>
 
-        <div className="relative z-10 max-w-2xl space-y-6">
-          <div className="inline-flex items-center space-x-2.5 bg-white/[0.06] border border-white/[0.1] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-[#30D158] animate-pulse"></span>
-            <span>4ª Edição em Andamento • Brasília/DF</span>
+        <div className="relative z-10 max-w-3xl space-y-6">
+          {/* Badge Oficial de Bicampeão */}
+          <div className="inline-flex items-center space-x-2 bg-[#FFD60A]/15 border border-[#FFD60A]/40 text-[#FFD60A] text-xs font-extrabold px-4 py-1.5 rounded-full shadow-lg backdrop-blur-md">
+            <Trophy className="w-4 h-4 text-[#FFD60A]" />
+            <span className="tracking-wide uppercase">SUDOKUP 4ª Edição Concluída • Temos um Bicampeão!</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#FFD60A] animate-spin" />
           </div>
 
-          <div className="flex items-center space-x-4">
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0">
+          {/* Cabeçalho do Campeão */}
+          <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-5">
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-white/[0.08] p-2.5 rounded-3xl border border-[#FFD60A]/30 shadow-xl flex items-center justify-center">
               <Image
-                src="/logo.png"
-                alt="SUDOKUP Logo"
+                src="/campeoes/escudo-asasul.png"
+                alt="Asa Sul All Stars Escudo"
                 fill
-                className="object-contain drop-shadow-md"
+                className="object-contain p-1.5 drop-shadow-md"
                 priority
               />
             </div>
             <div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight-apple leading-[1.05]">
-                SUDOKUP
+              <div className="flex items-center space-x-1.5 text-[#FFD60A] mb-1">
+                <Star className="w-4 h-4 fill-[#FFD60A] text-[#FFD60A]" />
+                <Star className="w-4 h-4 fill-[#FFD60A] text-[#FFD60A]" />
+                <span className="text-xs font-black uppercase tracking-wider text-[#FFD60A] ml-1">
+                  Bicampeão Consecutivo (Edição 3 & 4)
+                </span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight-apple leading-[1.05]">
+                ASA SUL ALL STARS
               </h1>
-              <p className="text-xs sm:text-sm text-[#86868B] font-semibold uppercase tracking-wider">
-                Campeonato Oficial de Futsal
+              <p className="text-sm sm:text-base text-[#D1D1D6] font-semibold mt-1">
+                O Grande Campeão da 4ª Edição do SUDOKUP Brasília! 🏆
               </p>
             </div>
           </div>
 
-          <p className="text-[#A1A1A6] text-base sm:text-lg font-normal leading-relaxed">
-            Acompanhe resultados em tempo real, tabelas de classificação, artilharia e o chaveamento oficial com a experiência esportiva definitiva da capital.
+          <p className="text-[#A1A1A6] text-sm sm:text-base leading-relaxed max-w-2xl">
+            Com uma campanha brilhante e vitória de <strong className="text-white font-bold">3 a 1</strong> sobre o <span className="text-[#D1D1D6]">Mentirinhas FP</span> na Grande Final, o Asa Sul All Stars confirma sua supremacia e ergue a taça mais uma vez na capital federal.
           </p>
 
+          {/* Cards Rápidos com os Jogos Decisivos */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            {/* Card Final */}
+            <div className="bg-black/40 border border-[#FFD60A]/25 rounded-2xl p-3.5 backdrop-blur-md flex items-center justify-between">
+              <div className="space-y-0.5">
+                <div className="flex items-center space-x-1 text-[11px] font-bold text-[#FFD60A]">
+                  <Award className="w-3.5 h-3.5" />
+                  <span>GRANDE FINAL</span>
+                </div>
+                <div className="text-xs text-white font-semibold">
+                  Asa Sul All Stars <span className="text-[#FFD60A] font-black text-sm">3 × 1</span> Mentirinhas
+                </div>
+              </div>
+              <span className="text-[10px] font-bold bg-[#FFD60A]/10 text-[#FFD60A] border border-[#FFD60A]/30 px-2 py-0.5 rounded-full">
+                Taça Conquistada 🏆
+              </span>
+            </div>
+
+            {/* Card Semifinal Histórica */}
+            <div className="bg-black/40 border border-white/[0.1] rounded-2xl p-3.5 backdrop-blur-md flex items-center justify-between">
+              <div className="space-y-0.5">
+                <div className="flex items-center space-x-1 text-[11px] font-bold text-[#0A84FF]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>SEMIFINAL ÉPICA</span>
+                </div>
+                <div className="text-xs text-white font-semibold">
+                  Politeama <span className="text-white font-black">3 (2) × (3) 3</span> Mentirinhas
+                </div>
+              </div>
+              <span className="text-[10px] font-bold bg-[#0A84FF]/10 text-[#0A84FF] border border-[#0A84FF]/30 px-2 py-0.5 rounded-full">
+                Decisão nos Pênaltis ⚡
+              </span>
+            </div>
+          </div>
+
+          {/* Ações Rápidas */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              href="/jogos"
-              className="bg-white hover:bg-[#F5F5F7] text-black font-bold text-xs px-5 py-3 rounded-full transition-all shadow-md active:scale-95"
+              href="/campeoes"
+              className="bg-[#FFD60A] hover:bg-[#FFE033] text-black font-extrabold text-xs px-6 py-3 rounded-full transition-all shadow-lg shadow-yellow-500/20 active:scale-95 flex items-center space-x-2"
             >
-              Ver Tabela de Jogos
+              <Trophy className="w-4 h-4 text-black" />
+              <span>Ver Galeria dos Campeões</span>
             </Link>
             <Link
-              href="/classificacao"
-              className="bg-white/[0.06] hover:bg-white/[0.12] text-[#F5F5F7] font-semibold text-xs px-5 py-3 rounded-full border border-white/[0.08] transition-all"
+              href="/mata-mata"
+              className="bg-white/[0.08] hover:bg-white/[0.15] text-[#F5F5F7] font-semibold text-xs px-5 py-3 rounded-full border border-white/[0.12] transition-all flex items-center space-x-1.5"
             >
-              Classificação dos Grupos
+              <span>Chaveamento Final</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              href="/jogos"
+              className="bg-white/[0.04] hover:bg-white/[0.08] text-[#A1A1A6] hover:text-white font-medium text-xs px-4 py-3 rounded-full border border-white/[0.06] transition-all"
+            >
+              Todos os Jogos
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Próximas Partidas & Resultados */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Próximos Jogos */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
-              <Calendar className="w-5 h-5 text-[#0A84FF]" />
-              <span>Próximas Partidas</span>
+      {/* Jogos do Mata-Mata e Decisões */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
+              <Trophy className="w-6 h-6 text-[#FFD60A]" />
+              <span>Resultados das Fases Decisivas</span>
             </h2>
-            <Link href="/jogos" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
-              <span>Todas</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
+            <p className="text-xs text-[#86868B] mt-0.5">
+              Confrontos das Semifinais, Grande Final e últimos jogos do torneio.
+            </p>
           </div>
-
-          {proximosJogos.length === 0 ? (
-            <div className="bg-[#121215]/80 border border-white/[0.08] rounded-3xl p-8 text-center text-[#86868B] text-sm">
-              Nenhuma partida agendada no momento.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {proximosJogos.map(p => (
-                <CardPartida key={p.id} {...p} dataHora={p.dataHora} status={p.status as any} fase={p.fase} />
-              ))}
-            </div>
-          )}
+          <Link href="/jogos" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
+            <span>Ver Todos</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
-        {/* Últimos Resultados */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
-              <Trophy className="w-5 h-5 text-[#FFD60A]" />
-              <span>Últimos Resultados</span>
-            </h2>
-            <Link href="/jogos" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
-              <span>Todos</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {ultimosResultados.length === 0 ? (
-            <div className="bg-[#121215]/80 border border-white/[0.08] rounded-3xl p-8 text-center text-[#86868B] text-sm">
-              Nenhum resultado encerrado ainda.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {ultimosResultados.map(p => (
-                <CardPartida key={p.id} {...p} dataHora={p.dataHora} status={p.status as any} fase={p.fase} />
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {ultimosResultados.slice(0, 6).map(p => (
+            <CardPartida key={p.id} {...p} dataHora={p.dataHora} status={p.status as any} fase={p.fase} />
+          ))}
         </div>
       </div>
 
-      {/* Classificação Resumida */}
+      {/* Classificação Resumida dos Grupos */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white tracking-tight-apple">Classificação dos Grupos</h2>
+          <div>
+            <h2 className="text-xl font-bold text-white tracking-tight-apple">Classificação dos Grupos</h2>
+            <p className="text-xs text-[#86868B] mt-0.5">Desempenho oficial das 15 equipes na Fase de Grupos.</p>
+          </div>
           <Link href="/classificacao" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
             <span>Tabela Completa</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -149,17 +177,21 @@ export default async function HomePage() {
       {/* Artilharia */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
-            <Flame className="w-5 h-5 text-[#FF453A]" />
-            <span>Top Artilheiros</span>
-          </h2>
+          <div>
+            <h2 className="text-xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
+              <Flame className="w-5 h-5 text-[#FF453A]" />
+              <span>Artilharia do Campeonato</span>
+            </h2>
+            <p className="text-xs text-[#86868B] mt-0.5">Principais goleadores da 4ª Edição do SUDOKUP.</p>
+          </div>
           <Link href="/artilharia" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
             <span>Ranking Completo</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <RankingArtilharia artilheiros={artilheiros.slice(0, 3)} />
+        <RankingArtilharia artilheiros={artilheiros.slice(0, 5)} />
       </div>
     </div>
   );
 }
+

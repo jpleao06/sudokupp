@@ -73,6 +73,22 @@ export function LancamentoResultadoMobile({ partida }: Props) {
       s => s.status === 'PENDENTE' && s.partidaOrigemId !== partida.id
     );
   };
+  const alternarCartaoAtleta = (
+  atletaId: string,
+  equipeId: string,
+  tipo: 'AMARELO' | 'VERMELHO'
+) => {
+  setCartoes((cartoesAtuais) =>
+    cartoesAtuais.filter(
+      (cartao) =>
+        !(
+          cartao.atletaId === atletaId &&
+          cartao.equipeId === equipeId &&
+          cartao.tipo === tipo
+        )
+    )
+  );
+};
 
   // Ações de Gols do Jogador
   const adicionarGolAtleta = (atletaId: string, equipeId: string) => {

@@ -1,7 +1,7 @@
 import { obterEquipePorSlug } from '@/services/equipes-service';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Users } from 'lucide-react';
+import { ArrowLeft, Users, Trophy, Star, Medal, Award } from 'lucide-react';
 
 export const revalidate = 10;
 
@@ -14,6 +14,10 @@ export default async function DetalheEquipePage({ params }: { params: { slug: st
 
   const { equipe, atletas, grupo } = dados;
 
+  const isCampeao = equipe.slug === 'asa-sul-all-stars';
+  const isVice = equipe.slug === 'mentirinhas-fp';
+  const isSemi = equipe.slug === 'politeama';
+
   return (
     <div className="max-w-3xl mx-auto space-y-8">
       <Link href="/equipes" className="inline-flex items-center space-x-1.5 text-[#86868B] hover:text-white text-xs font-semibold">
@@ -22,7 +26,9 @@ export default async function DetalheEquipePage({ params }: { params: { slug: st
       </Link>
 
       {/* Header Equipe */}
-      <div className="bg-[#121215]/90 border border-white/[0.08] rounded-3xl p-8 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 shadow-2xl">
+      <div className={`bg-[#121215]/90 rounded-3xl p-8 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6 shadow-2xl relative overflow-hidden ${
+        isCampeao ? 'border-2 border-[#FFD60A]/40 shadow-yellow-500/10' : 'border border-white/[0.08]'
+      }`}>
         <div className="w-24 h-24 flex items-center justify-center font-bold text-white text-2xl flex-shrink-0">
           {equipe.escudoUrl ? (
             <img src={equipe.escudoUrl} alt={equipe.nome} className="w-24 h-24 max-w-full max-h-full object-contain drop-shadow-xl" />
@@ -33,7 +39,29 @@ export default async function DetalheEquipePage({ params }: { params: { slug: st
           )}
         </div>
 
-        <div className="text-center sm:text-left space-y-1">
+        <div className="text-center sm:text-left space-y-2 flex-1">
+          {isCampeao && (
+            <div className="inline-flex items-center space-x-1.5 bg-[#FFD60A]/15 border border-[#FFD60A]/40 text-[#FFD60A] text-xs font-black px-3 py-1 rounded-full shadow-md">
+              <Star className="w-3.5 h-3.5 fill-[#FFD60A]" />
+              <Star className="w-3.5 h-3.5 fill-[#FFD60A]" />
+              <span>GRANDE BICAMPEÃO DO SUDOKUP (EDIÇÃO 3 & 4)</span>
+            </div>
+          )}
+
+          {isVice && (
+            <div className="inline-flex items-center space-x-1.5 bg-white/10 border border-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">
+              <Award className="w-3.5 h-3.5 text-white" />
+              <span>VICE-CAMPEÃO DA 4ª EDIÇÃO 🥈</span>
+            </div>
+          )}
+
+          {isSemi && (
+            <div className="inline-flex items-center space-x-1.5 bg-[#0A84FF]/15 border border-[#0A84FF]/30 text-[#0A84FF] text-xs font-bold px-3 py-1 rounded-full">
+              <Medal className="w-3.5 h-3.5 text-[#0A84FF]" />
+              <span>SEMIFINALISTA • DESTAQUE NOS PÊNALTIS 🥉</span>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight-apple">{equipe.nome}</h1>
             <span className="bg-white/[0.08] text-white font-semibold text-xs px-3 py-1 rounded-full border border-white/[0.1]">
@@ -71,3 +99,4 @@ export default async function DetalheEquipePage({ params }: { params: { slug: st
     </div>
   );
 }
+

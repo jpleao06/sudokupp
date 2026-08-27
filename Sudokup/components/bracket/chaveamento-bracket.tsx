@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Trophy } from 'lucide-react';
+import { Trophy, Award, Sparkles, Star } from 'lucide-react';
 
 interface MatchBracket {
   id: string;
@@ -25,9 +25,15 @@ interface Props {
 }
 
 export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
-  const [faseMobile, setFaseMobile] = useState<'QUARTAS' | 'SEMIFINAL' | 'FINAL'>('QUARTAS');
+  const [faseMobile, setFaseMobile] = useState<'QUARTAS' | 'SEMIFINAL' | 'FINAL'>('FINAL');
 
-  const renderConfrontoCard = (match?: MatchBracket | null, labelDefinicao?: string) => {
+  const campeao = final?.vencedorId
+    ? final.vencedorId === final.equipeCasa?.id
+      ? final.equipeCasa
+      : final.equipeVisitante
+    : null;
+
+  const renderConfrontoCard = (match?: MatchBracket | null, labelDefinicao?: string, isFinal?: boolean) => {
     if (!match || !match.equipeCasa || !match.equipeVisitante) {
       return (
         <div className="bg-[#121215]/80 border border-white/[0.06] rounded-2xl p-4 text-center text-[#545458] text-xs font-medium">
@@ -43,17 +49,32 @@ export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
     return (
       <Link
         href={`/jogos/${match.id}`}
-        className="block bg-[#121215]/90 hover:bg-[#18181D] border border-white/[0.08] hover:border-white/[0.18] rounded-2xl p-3.5 shadow-md transition-all group"
+        className={`block rounded-2xl p-3.5 shadow-lg transition-all group relative overflow-hidden ${
+          isFinal
+            ? 'bg-gradient-to-b from-[#121215] to-[#1a1708] border-2 border-[#FFD60A]/40 hover:border-[#FFD60A]/70 shadow-yellow-500/10'
+            : 'bg-[#121215]/90 hover:bg-[#18181D] border border-white/[0.08] hover:border-white/[0.18]'
+        }`}
       >
-        <div className="flex items-center justify-between text-[11px] font-semibold text-[#86868B] border-b border-white/[0.06] pb-2 mb-2">
-          <span>{match.chaveIdentificador || labelDefinicao}</span>
-          <span className={match.status === 'ENCERRADA' ? 'text-[#86868B]' : 'text-[#30D158]'}>
+        <div className="flex items-center justify-between text-[11px] font-semibold border-b border-white/[0.06] pb-2 mb-2">
+          <span className={isFinal ? 'text-[#FFD60A] font-bold flex items-center space-x-1' : 'text-[#86868B]'}>
+            {isFinal && <Trophy className="w-3.5 h-3.5" />}
+            <span>{match.chaveIdentificador || labelDefinicao}</span>
+          </span>
+          <span className={match.status === 'ENCERRADA' ? 'text-[#86868B] text-[10px] font-medium' : 'text-[#30D158] text-[10px] font-semibold'}>
             {match.status === 'ENCERRADA' ? 'Encerrado' : 'Agendado'}
           </span>
         </div>
 
         {/* Equipe Casa */}
-        <div className={`flex items-center justify-between py-1.5 px-2.5 rounded-xl ${casaVenceu ? 'bg-white/[0.06] text-white font-bold' : 'text-[#D1D1D6]'}`}>
+        <div
+          className={`flex items-center justify-between py-1.5 px-2.5 rounded-xl transition-colors ${
+            casaVenceu
+              ? isFinal
+                ? 'bg-[#FFD60A]/15 text-[#FFD60A] font-bold border border-[#FFD60A]/30'
+                : 'bg-white/[0.08] text-white font-bold'
+              : 'text-[#D1D1D6]'
+          }`}
+        >
           <div className="flex items-center space-x-2 truncate">
             <div className="w-5 h-5 flex items-center justify-center text-[10px] font-bold overflow-hidden flex-shrink-0">
               {match.equipeCasa.escudoUrl ? (
@@ -65,15 +86,32 @@ export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
               )}
             </div>
             <span className="text-xs truncate tracking-tight-apple">{match.equipeCasa.nome}</span>
+            {casaVenceu && isFinal && (
+              <span className="text-[9px] bg-[#FFD60A] text-black font-black px-1.5 py-0.2 rounded">CAMPEÃO</span>
+            )}
           </div>
-          <span className="text-xs font-bold ml-2">
-            {match.placarCasa ?? '-'}
-            {match.houvePenaltis && <span className="text-[10px] text-[#FFD60A] font-normal ml-1">({match.penaltisCasa})</span>}
-          </span>
+          <div className="flex items-center space-x-1.5 ml-2">
+            {match.houvePenaltis && match.penaltisCasa != null && (
+              <span className="text-[10px] text-[#FFD60A] font-bold bg-[#FFD60A]/10 px-1 py-0.5 rounded">
+                ({match.penaltisCasa} PK)
+              </span>
+            )}
+            <span className={`text-xs font-black ${casaVenceu ? (isFinal ? 'text-[#FFD60A]' : 'text-white') : 'text-[#86868B]'}`}>
+              {match.placarCasa ?? '-'}
+            </span>
+          </div>
         </div>
 
         {/* Equipe Visitante */}
-        <div className={`flex items-center justify-between py-1.5 px-2.5 rounded-xl mt-1 ${visitanteVenceu ? 'bg-white/[0.06] text-white font-bold' : 'text-[#D1D1D6]'}`}>
+        <div
+          className={`flex items-center justify-between py-1.5 px-2.5 rounded-xl mt-1 transition-colors ${
+            visitanteVenceu
+              ? isFinal
+                ? 'bg-[#FFD60A]/15 text-[#FFD60A] font-bold border border-[#FFD60A]/30'
+                : 'bg-white/[0.08] text-white font-bold'
+              : 'text-[#D1D1D6]'
+          }`}
+        >
           <div className="flex items-center space-x-2 truncate">
             <div className="w-5 h-5 flex items-center justify-center text-[10px] font-bold overflow-hidden flex-shrink-0">
               {match.equipeVisitante.escudoUrl ? (
@@ -85,18 +123,62 @@ export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
               )}
             </div>
             <span className="text-xs truncate tracking-tight-apple">{match.equipeVisitante.nome}</span>
+            {visitanteVenceu && isFinal && (
+              <span className="text-[9px] bg-[#FFD60A] text-black font-black px-1.5 py-0.2 rounded">CAMPEÃO</span>
+            )}
           </div>
-          <span className="text-xs font-bold ml-2">
-            {match.placarVisitante ?? '-'}
-            {match.houvePenaltis && <span className="text-[10px] text-[#FFD60A] font-normal ml-1">({match.penaltisVisitante})</span>}
-          </span>
+          <div className="flex items-center space-x-1.5 ml-2">
+            {match.houvePenaltis && match.penaltisVisitante != null && (
+              <span className="text-[10px] text-[#FFD60A] font-bold bg-[#FFD60A]/10 px-1 py-0.5 rounded">
+                ({match.penaltisVisitante} PK)
+              </span>
+            )}
+            <span className={`text-xs font-black ${visitanteVenceu ? (isFinal ? 'text-[#FFD60A]' : 'text-white') : 'text-[#86868B]'}`}>
+              {match.placarVisitante ?? '-'}
+            </span>
+          </div>
         </div>
       </Link>
     );
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Banner de Destaque do Campeão Coroado */}
+      {campeao && (
+        <div className="bg-gradient-to-r from-[#FFD60A]/15 via-[#121215] to-[#FFD60A]/15 border border-[#FFD60A]/35 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+          <div className="flex items-center space-x-4">
+            <div className="w-16 h-16 rounded-2xl bg-white/[0.08] border border-[#FFD60A]/30 p-2 flex items-center justify-center flex-shrink-0 shadow-lg">
+              {campeao.escudoUrl ? (
+                <img src={campeao.escudoUrl} alt={campeao.nome} className="w-full h-full object-contain" />
+              ) : (
+                <Trophy className="w-8 h-8 text-[#FFD60A]" />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center space-x-1.5 text-[#FFD60A] text-xs font-black uppercase tracking-wider mb-0.5">
+                <Star className="w-3.5 h-3.5 fill-[#FFD60A]" />
+                <Star className="w-3.5 h-3.5 fill-[#FFD60A]" />
+                <span>BICAMPEÃO DO SUDOKUP</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight-apple">
+                {campeao.nome}
+              </h2>
+              <p className="text-xs text-[#86868B] mt-0.5">
+                Campeão da 4ª Edição • Placar da Final: 3 × 1 sobre Mentirinhas FP
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/campeoes"
+            className="bg-[#FFD60A] text-black font-bold text-xs px-5 py-2.5 rounded-full hover:bg-[#FFE033] transition-all shadow-md active:scale-95 flex items-center space-x-1.5 flex-shrink-0"
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span>Ver no Hall dos Campeões</span>
+          </Link>
+        </div>
+      )}
+
       {/* Mobile Segmented Control */}
       <div className="flex sm:hidden items-center justify-center">
         <div className="inline-flex bg-white/[0.06] p-1 rounded-2xl border border-white/[0.08] w-full max-w-xs">
@@ -119,10 +201,10 @@ export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
           <button
             onClick={() => setFaseMobile('FINAL')}
             className={`flex-1 py-1.5 rounded-xl text-xs font-semibold tracking-tight-apple transition-all ${
-              faseMobile === 'FINAL' ? 'bg-white text-black font-bold shadow' : 'text-[#86868B]'
+              faseMobile === 'FINAL' ? 'bg-[#FFD60A] text-black font-black shadow' : 'text-[#86868B]'
             }`}
           >
-            Final
+            Final 🏆
           </button>
         </div>
       </div>
@@ -145,10 +227,10 @@ export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
 
         <div className="space-y-4">
           <h3 className="font-bold text-xs text-center text-[#FFD60A] uppercase tracking-wider mb-2 flex items-center justify-center space-x-1">
-            <Trophy className="w-3.5 h-3.5" />
+            <Trophy className="w-3.5 h-3.5 text-[#FFD60A]" />
             <span>GRANDE FINAL</span>
           </h3>
-          {renderConfrontoCard(final, 'FINAL (Venc SF1 x Venc SF2)')}
+          {renderConfrontoCard(final, 'FINAL (Venc SF1 x Venc SF2)', true)}
         </div>
       </div>
 
@@ -172,10 +254,11 @@ export function ChaveamentoBracket({ quartas, semifinal, final }: Props) {
 
         {faseMobile === 'FINAL' && (
           <div className="space-y-3">
-            {renderConfrontoCard(final, 'FINAL (Venc SF1 x Venc SF2)')}
+            {renderConfrontoCard(final, 'FINAL (Venc SF1 x Venc SF2)', true)}
           </div>
         )}
       </div>
     </div>
   );
 }
+

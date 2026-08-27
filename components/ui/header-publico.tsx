@@ -39,8 +39,8 @@ export function HeaderPublico() {
             <div>
               <div className="flex items-center space-x-2">
                 <span className="font-bold text-lg text-white tracking-tight-apple">SUDOKUP</span>
-                <span className="bg-white/10 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full border border-white/10">
-                  4ª Edição
+                <span className="bg-[#FFD60A]/15 text-[#FFD60A] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#FFD60A]/30 flex items-center space-x-1">
+                  <span>4ª Edição • Bicampeão 🏆</span>
                 </span>
               </div>
               <p className="text-[11px] text-[#86868B] font-medium leading-none">Brasília • Futsal</p>
