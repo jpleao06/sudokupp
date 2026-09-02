@@ -66,9 +66,16 @@ async function main() {
 
   const elencosOficiais: Record<string, string[]> = {
     'asa-sul-all-stars': [
-      "Pedro Henrique", "Vitor Hugo", "Felipe Amorim", "Matheus Silva",
-      "Lucas Andrade", "Thiago Mendonça", "Guilherme Sampaio", "Rodrigo Nogueira",
-      "Gabriel Pontes", "Bernardo Viana"
+      "Carlos Eduardo Rieche Martins da Costa",
+      "Lucas Alves da costa",
+      "Leandro Alves da costa",
+      "Matheus de Queiroz Aires",
+      "Raul Victor Menezes de Macedo",
+      "João marcello da S. Lemos",
+      "Bruno Aviani Jucá da Costa Valença",
+      "Carlos Vinícius Aurélio",
+      "Luis Augusto Rufino mira",
+      "Felipe Duílio"
     ],
     'mentirinhas-fp': [
       "Tuiba", "Lucca", "Murilo", "Fleming", "Joãozinho",
