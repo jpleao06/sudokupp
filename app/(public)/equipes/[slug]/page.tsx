@@ -29,11 +29,11 @@ export default async function DetalheEquipePage({ params }: { params: { slug: st
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-8">
       <Link
-        href="/equipes"
+        href="/4a-edicao#equipes"
         className="inline-flex items-center gap-1.5 text-[#93B4E8] hover:text-white text-xs font-semibold transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Voltar para equipes</span>
+        <span>Voltar para a 4ª edição</span>
       </Link>
 
       {/* Cabeçalho da Equipe */}

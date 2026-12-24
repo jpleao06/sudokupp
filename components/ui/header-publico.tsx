@@ -13,13 +13,9 @@ const links = [
     label: '4ª Edição',
     match: (p: string) =>
       p.startsWith('/4a-edicao') ||
+      p.startsWith('/equipes') ||
       p.startsWith('/classificacao') ||
       p.startsWith('/artilharia'),
-  },
-  {
-    href: '/equipes',
-    label: 'Equipes',
-    match: (p: string) => p.startsWith('/equipes'),
   },
   {
     href: '/campeoes',
@@ -63,7 +59,7 @@ export function HeaderPublico() {
             </div>
           </Link>
 
-          {/* Desktop Nav (4 abas limpas) */}
+          {/* Desktop Nav (3 abas limpas) */}
           <nav className="hidden md:flex items-center gap-1" aria-label="Navegação principal">
             {links.map(link => {
               const ativo = link.match(pathname);
@@ -71,7 +67,7 @@ export function HeaderPublico() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     ativo
                       ? 'bg-white text-[#060D1A]'
                       : 'text-[#C7D9F4] hover:text-white hover:bg-white/[0.06]'

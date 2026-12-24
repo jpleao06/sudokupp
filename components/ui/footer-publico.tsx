@@ -29,7 +29,6 @@ export function FooterPublico() {
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#93B4E8]">
             <Link href="/" className="hover:text-white transition-colors">Início</Link>
             <Link href="/4a-edicao" className="hover:text-white transition-colors">4ª Edição</Link>
-            <Link href="/equipes" className="hover:text-white transition-colors">Equipes</Link>
             <Link href="/campeoes" className="hover:text-white transition-colors">Campeões</Link>
             <Link href="/admin/login" className="hover:text-white transition-colors">Admin</Link>
           </div>

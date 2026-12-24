@@ -43,7 +43,7 @@ export default async function HomePage() {
       detalhe: 'Grupos A, B, C e D',
     },
     {
-      href: '/equipes',
+      href: '/4a-edicao#equipes',
       titulo: 'Equipes',
       detalhe: `${totalEquipes} elencos participantes`,
     },
@@ -331,7 +331,7 @@ export default async function HomePage() {
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
               <Link
-                href="/equipes"
+                href="/4a-edicao#equipes"
                 className="inline-flex items-center gap-1 text-[#C7D9F4] hover:text-white transition-colors py-1"
               >
                 <span>Ver equipes</span>

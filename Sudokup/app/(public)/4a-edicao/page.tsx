@@ -23,21 +23,53 @@ export default async function QuartaEdicaoPage() {
 
   return (
     <div className="space-y-12 sm:space-y-16 pb-8">
-      {/* Cabeçalho */}
-      <div className="border-b border-[#60A5FA]/15 pb-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
-          Temporada 2026 • Brasília/DF
-        </p>
-        <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none">
-          Resumo da 4ª edição
-        </h1>
-        <p className="text-sm text-[#C7D9F4] mt-2 max-w-2xl">
-          Classificação dos grupos, artilheiros, resultado da decisão e acesso aos elencos participantes.
-        </p>
+      {/* Cabeçalho + atalhos internos */}
+      <div className="space-y-5 border-b border-[#60A5FA]/15 pb-5">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+            Temporada 2026 • Brasília/DF
+          </p>
+          <h1 className="font-display text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none">
+            Resumo da 4ª edição
+          </h1>
+          <p className="text-sm text-[#C7D9F4] mt-2 max-w-2xl">
+            Fase final, classificação oficial dos grupos, artilharia e todas as equipes participantes.
+          </p>
+        </div>
+
+        <nav
+          aria-label="Atalhos da 4ª edição"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <a
+            href="#fase-final"
+            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0D1B34] hover:bg-[#13264A] text-[#D7E3F5] border border-[#60A5FA]/15 transition-colors"
+          >
+            Fase final
+          </a>
+          <a
+            href="#classificacao"
+            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0D1B34] hover:bg-[#13264A] text-[#D7E3F5] border border-[#60A5FA]/15 transition-colors"
+          >
+            Classificação
+          </a>
+          <a
+            href="#artilharia"
+            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0D1B34] hover:bg-[#13264A] text-[#D7E3F5] border border-[#60A5FA]/15 transition-colors"
+          >
+            Artilharia
+          </a>
+          <a
+            href="#equipes"
+            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0D1B34] hover:bg-[#13264A] text-[#D7E3F5] border border-[#60A5FA]/15 transition-colors"
+          >
+            Equipes ({totalEquipes})
+          </a>
+        </nav>
       </div>
 
       {/* Decisão + Semifinais em bloco compacto */}
-      <section aria-labelledby="titulo-decisao" className="space-y-4">
+      <section id="fase-final" aria-labelledby="titulo-decisao" className="scroll-mt-20 space-y-4">
         <h2
           id="titulo-decisao"
           className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD60A]"
@@ -143,7 +175,7 @@ export default async function QuartaEdicaoPage() {
       </section>
 
       {/* Classificação dos Grupos */}
-      <section id="classificacao" aria-labelledby="titulo-classificacao" className="space-y-5">
+      <section id="classificacao" aria-labelledby="titulo-classificacao" className="scroll-mt-20 space-y-5">
         <div className="border-b border-[#60A5FA]/15 pb-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
             Fase de grupos
@@ -160,7 +192,7 @@ export default async function QuartaEdicaoPage() {
       </section>
 
       {/* Artilharia */}
-      <section id="artilharia" aria-labelledby="titulo-artilharia" className="space-y-5">
+      <section id="artilharia" aria-labelledby="titulo-artilharia" className="scroll-mt-20 space-y-5">
         <div className="border-b border-[#60A5FA]/15 pb-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
             Destaques individuais
@@ -224,27 +256,83 @@ export default async function QuartaEdicaoPage() {
         </div>
       </section>
 
-      {/* Atalho para Equipes */}
-      <section className="bg-[#0D1B34] border border-[#60A5FA]/15 rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B4E8]">
-            Participantes
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none">
-            {totalEquipes} equipes{totalAtletas > 0 ? ` • ${totalAtletas} atletas` : ''}
-          </h2>
-          <p className="text-xs sm:text-sm text-[#C7D9F4] mt-1.5">
-            Consulte os escudos, grupos e elencos completos na aba Equipes.
+      {/* Equipes (compacto e direto para celular) */}
+      <section id="equipes" aria-labelledby="titulo-equipes" className="scroll-mt-20 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#60A5FA]/15 pb-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+              Elencos
+            </p>
+            <h2
+              id="titulo-equipes"
+              className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+            >
+              Equipes ({totalEquipes})
+            </h2>
+          </div>
+          <p className="text-xs text-[#93B4E8]">
+            {totalAtletas > 0 ? `${totalAtletas} atletas • ` : ''}Toque em uma equipe para ver o elenco
           </p>
         </div>
 
-        <Link
-          href="/equipes"
-          className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-[#E5EDF9] text-[#060D1A] font-bold text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition-colors shrink-0"
-        >
-          <span>Ver equipes</span>
-          <ArrowUpRight className="w-4 h-4" />
-        </Link>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden">
+          {equipes.map(eq => {
+            const isCampeao = eq.slug === 'asa-sul-all-stars';
+            const isVice = eq.slug === 'mentirinhas-fp';
+            const isSemi = eq.slug === 'politeama' || eq.slug === 'adb-b';
+
+            const statusLabel = isCampeao
+              ? 'Bicampeão'
+              : isVice
+                ? 'Vice'
+                : isSemi
+                  ? 'Semifinalista'
+                  : null;
+
+            return (
+              <Link
+                key={eq.id}
+                href={`/equipes/${eq.slug}`}
+                className="group bg-[#0D1B34] hover:bg-[#13264A] active:bg-[#162E57] px-4 py-3.5 sm:p-4 flex items-center justify-between gap-3 transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 flex items-center justify-center flex-shrink-0">
+                    {eq.escudoUrl ? (
+                      <img
+                        src={eq.escudoUrl}
+                        alt={eq.nome}
+                        className="w-10 h-10 max-w-full max-h-full object-contain"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-lg bg-[#0A162C] border border-[#60A5FA]/20 flex items-center justify-center font-bold text-white text-xs">
+                        <span>{eq.nomeCurto.substring(0, 2).toUpperCase()}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-white group-hover:text-[#FFD60A] transition-colors truncate">
+                      {eq.nome}
+                    </p>
+                    <p className="text-[11px] text-[#93B4E8] mt-0.5">
+                      Grupo {eq.grupo} • {eq.totalAtletas} atletas
+                      {statusLabel && (
+                        <>
+                          {' • '}
+                          <span className={isCampeao ? 'text-[#FFD60A] font-semibold' : 'text-[#D7E3F5]'}>
+                            {statusLabel}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <ArrowUpRight className="w-4 h-4 text-[#60A5FA]/60 group-hover:text-white shrink-0 transition-colors" />
+              </Link>
+            );
+          })}
+        </div>
       </section>
     </div>
   );
