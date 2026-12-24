@@ -30,7 +30,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'SF Pro Display', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-inter, Inter)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display, "Barlow Condensed")', 'var(--font-inter, Inter)', 'Arial Narrow', 'system-ui', 'sans-serif'],
       },
       backdropBlur: {
         apple: '20px',

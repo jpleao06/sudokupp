@@ -14,7 +14,7 @@ const historicoCampeoes = [
     time: 'Asa Sul All Stars',
     fotoUrl: '/campeoes/edicao-3-asallstars.jpg',
     escudoUrl: '/campeoes/escudo-asasul.png',
-    objectPosition: 'object-top',
+    objectPosition: 'object-[50%_18%]',
     descricao: 'Consagraram-se BICAMPEÕES históricos do SUDOKUP com uma campanha irretocável e triunfo de 3 a 1 sobre o Mentirinhas FP na Grande Final.',
     destaque: '⭐️⭐️ Bicampeão Consecutivo',
     corBadge: 'bg-[#FFD60A]/20 text-[#FFD60A] border-[#FFD60A]/50 font-black',
@@ -24,11 +24,11 @@ const historicoCampeoes = [
   },
   {
     edicao: 3,
-    titulo: '3ª Edição (2025)',
+    titulo: '3ª Edição (2026)',
     time: 'Asa Sul All Stars',
     fotoUrl: '/campeoes/edicao-3-asallstars.jpg',
     escudoUrl: '/campeoes/escudo-asasul.png',
-    objectPosition: 'object-top',
+    objectPosition: 'object-[50%_18%]',
     descricao: 'Dominaram a quadra com velocidade e finalizações implacáveis, conquistando seu primeiro troféu e iniciando a dinastia na capital.',
     destaque: 'Primeiro Título do Asa Sul',
     corBadge: 'bg-[#30D158]/10 text-[#30D158] border-[#30D158]/30',
@@ -42,7 +42,7 @@ const historicoCampeoes = [
     time: 'Sigmas da Bahia',
     fotoUrl: '/campeoes/edicao-2-sigmas.jpg',
     escudoUrl: '/campeoes/escudo-sigmas.jpg',
-    objectPosition: 'object-center',
+    objectPosition: 'object-[50%_20%]',
     descricao: 'Título inesquecível sob os refletores da capital. Com um elenco aguerrido e decisivo nos momentos cruciais, levantaram a taça da 2ª Edição.',
     destaque: 'Campeões da 2ª Edição',
     corBadge: 'bg-[#0A84FF]/10 text-[#0A84FF] border-[#0A84FF]/30',
@@ -84,7 +84,7 @@ export default function CampeoesPage() {
               <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight-apple">
                 Galeria dos Campeões
               </h1>
-              <span className="bg-[#FFD60A]/15 text-[#FFD60A] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[#FFD60A]/30">
+              <span className="bg-[#FFD60A]/15 text-[#FFD60A] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[#FFD60A]/30 whitespace-nowrap">
                 4 Edições
               </span>
             </div>
@@ -112,7 +112,7 @@ export default function CampeoesPage() {
                 src={item.fotoUrl}
                 alt={`Time Campeão ${item.time}`}
                 fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                className={`object-cover ${item.objectPosition} group-hover:scale-105 transition-transform duration-500`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#121215] via-black/20 to-black/30" />
               
@@ -173,7 +173,7 @@ export default function CampeoesPage() {
           Quem Desafiará o Bicampeão na 5ª Edição?
         </h3>
         <p className="text-sm text-[#86868B] max-w-xl mx-auto">
-          O Asa Sul All Stars entra para a história com o bicampeonato consecutivo. Fique ligado para as novidades e inscrições da próxima edição do maior campeonato amador de Brasília!
+          O Asa Sul All Stars chega como bicampeão consecutivo. A 5ª edição vem aí em janeiro de 2027, em Brasília/DF.
         </p>
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
           <Link

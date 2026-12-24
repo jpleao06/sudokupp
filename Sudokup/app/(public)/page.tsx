@@ -1,197 +1,552 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { listarPartidas } from '@/services/partidas-service';
-import { obterClassificacaoGrupos, obterRankingArtilharia } from '@/services/estatisticas-service';
-import { CardPartida } from '@/components/partidas/card-partida';
-import { TabelaClassificacao } from '@/components/classificacao/tabela-classificacao';
-import { RankingArtilharia } from '@/components/artilharia/ranking-artilharia';
-import { Trophy, Calendar, Flame, ChevronRight, Sparkles, Award, Star } from 'lucide-react';
+import { listarEquipesDaEdicao } from '@/services/equipes-service';
 
-export const revalidate = 10;
+export const revalidate = 60;
+
+const CAMPEOES_ANTERIORES = [
+  {
+    edicao: '2ª Edição',
+    ano: '2025',
+    time: 'Sigmas da Bahia',
+    fotoUrl: '/campeoes/edicao-2-sigmas.jpg',
+    objectPosition: 'object-[50%_20%]',
+  },
+  {
+    edicao: '1ª Edição',
+    ano: '2024',
+    time: 'Tik Taka',
+    fotoUrl: '/campeoes/edicao-1-tiktaka.jpg',
+    objectPosition: 'object-[50%_55%]',
+  },
+];
+
+const ARTILHEIROS_4A_EDICAO = [
+  {
+    posicao: '01',
+    titulo: 'Artilheiro',
+    nome: 'Carlos Eduardo Rieche',
+    equipe: 'Asa Sul All Stars',
+    slug: 'asa-sul-all-stars',
+    escudoUrl: '/escudos/asa-sul-all-stars.png',
+    destaque: true,
+  },
+  {
+    posicao: '02',
+    titulo: 'Vice-artilheiro',
+    nome: 'Bernardo',
+    equipe: 'Mentirinhas FP',
+    slug: 'mentirinhas-fp',
+    escudoUrl: '/escudos/mentirinhas-fp.png',
+    destaque: false,
+  },
+];
 
 export default async function HomePage() {
-  const partidas = await listarPartidas();
-  const classificacoes = await obterClassificacaoGrupos();
-  const artilheiros = await obterRankingArtilharia();
+  const [partidas, equipes] = await Promise.all([
+    listarPartidas(),
+    listarEquipesDaEdicao(),
+  ]);
 
+  const partidasEncerradas = partidas.filter(p => p.status === 'ENCERRADA');
   const finalMatch = partidas.find(p => p.fase === 'FINAL');
-  const semiMatches = partidas.filter(p => p.fase === 'SEMIFINAL');
-  const ultimosResultados = partidas.filter(p => p.status === 'ENCERRADA').slice(-6).reverse();
+
+  const totalEdicoes = 4;
+  const totalEquipes = equipes.length;
+  const totalAtletas = equipes.reduce((acc, eq) => acc + eq.totalAtletas, 0);
+  const totalPartidas = partidasEncerradas.length;
+  const totalGols = partidasEncerradas.reduce(
+    (acc, p) => acc + (p.placarCasa ?? 0) + (p.placarVisitante ?? 0),
+    0
+  );
+  const mediaGols =
+    totalPartidas > 0 ? (totalGols / totalPartidas).toFixed(1).replace('.', ',') : null;
+
+  const localFinal =
+    finalMatch?.local?.split('•')[0]?.trim() || 'Brasília/DF';
+
+  const navegacao = [
+    {
+      href: '/jogos',
+      titulo: 'Jogos',
+      detalhe: totalPartidas > 0 ? `${totalPartidas} partidas e súmulas` : 'Tabela e resultados',
+    },
+    {
+      href: '/classificacao',
+      titulo: 'Classificação',
+      detalhe: 'Tabelas dos grupos A, B, C e D',
+    },
+    {
+      href: '/artilharia',
+      titulo: 'Artilharia',
+      detalhe: 'Artilheiro e vice da 4ª edição',
+    },
+    {
+      href: '/disciplina',
+      titulo: 'Disciplina',
+      detalhe: 'Cartões e controle disciplinar',
+    },
+    {
+      href: '/mata-mata',
+      titulo: 'Mata-Mata',
+      detalhe: 'Chaveamento das quartas à final',
+    },
+    {
+      href: '/equipes',
+      titulo: 'Equipes',
+      detalhe: totalEquipes > 0 ? `${totalEquipes} elencos participantes` : 'Elencos da 4ª edição',
+    },
+  ];
 
   return (
-    <div className="space-y-14">
-      {/* HERO BANNER - DESTAQUE DO BICAMPEÃO ASA SUL ALL STARS */}
-      <div className="relative rounded-3xl bg-gradient-to-br from-[#FFD60A]/15 via-white/[0.05] to-[#0A84FF]/10 border border-[#FFD60A]/30 p-6 sm:p-12 overflow-hidden shadow-2xl backdrop-blur-xl">
-        {/* Marca d'água de Fundo com Escudo do Campeão */}
-        <div className="absolute right-[-30px] sm:right-4 top-1/2 -translate-y-1/2 w-64 sm:w-80 md:w-[380px] aspect-square opacity-20 sm:opacity-25 pointer-events-none select-none">
-          <Image
-            src="/campeoes/escudo-asasul.png"
-            alt="Asa Sul All Stars Escudo Fundo"
-            fill
-            className="object-contain drop-shadow-2xl"
-            priority
-          />
+    <div className="space-y-14 sm:space-y-24 pb-8">
+      {/* 1. ABERTURA — ENQUADRAMENTO VERTICAL PARA CELULAR E STORIES */}
+      <section
+        aria-label="Anúncio da 5ª edição do SUDOKUP"
+        className="relative min-h-[calc(100svh-5.5rem)] sm:min-h-[calc(100svh-7.5rem)] flex flex-col justify-between bg-[#0A1833] border border-[#60A5FA]/20 rounded-2xl px-5 py-6 sm:px-12 sm:py-10 overflow-hidden"
+      >
+        {/* Marcação geométrica sutil de quadra sobre azul-marinho */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0"
+        >
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-[3px] bg-[#FFD60A]" />
+          <div className="absolute inset-x-0 top-1/2 h-px bg-[#93C5FD]/[0.08]" />
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[270px] h-[270px] sm:w-[440px] sm:h-[440px] rounded-full border border-[#93C5FD]/[0.09]" />
         </div>
 
-        <div className="relative z-10 max-w-3xl space-y-6">
-          {/* Badge Oficial de Bicampeão */}
-          <div className="inline-flex items-center space-x-2 bg-[#FFD60A]/15 border border-[#FFD60A]/40 text-[#FFD60A] text-xs font-extrabold px-4 py-1.5 rounded-full shadow-lg backdrop-blur-md">
-            <Trophy className="w-4 h-4 text-[#FFD60A]" />
-            <span className="tracking-wide uppercase">SUDOKUP 4ª Edição Concluída • Temos um Bicampeão!</span>
-            <Sparkles className="w-3.5 h-3.5 text-[#FFD60A] animate-spin" />
+        {/* Topo discreto */}
+        <div className="relative z-10 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+          <span>SUDOKUP</span>
+          <span>Futsal • Brasília/DF</span>
+        </div>
+
+        {/* Bloco central */}
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center py-6 sm:py-10 animate-fade-up">
+          <div className="relative w-36 h-36 sm:w-44 sm:h-44 lg:w-48 lg:h-48 mb-6 sm:mb-8">
+            <Image
+              src="/logo.png"
+              alt="Logo oficial do SUDOKUP"
+              fill
+              sizes="(max-width: 640px) 144px, (max-width: 1024px) 176px, 192px"
+              className="object-contain"
+              priority
+            />
           </div>
 
-          {/* Cabeçalho do Campeão */}
-          <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-5">
-            <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-white/[0.08] p-2.5 rounded-3xl border border-[#FFD60A]/30 shadow-xl flex items-center justify-center">
-              <Image
-                src="/campeoes/escudo-asasul.png"
-                alt="Asa Sul All Stars Escudo"
-                fill
-                className="object-contain p-1.5 drop-shadow-md"
-                priority
-              />
+          <h1 className="font-display text-[3.35rem] sm:text-7xl lg:text-[5.75rem] font-extrabold uppercase tracking-tight text-white leading-[0.94]">
+            <span className="whitespace-nowrap">
+              A <span className="text-[#FFD60A]">5ª edição</span>
+            </span>
+            <span className="block">vem aí</span>
+          </h1>
+
+          <div className="mt-5 sm:mt-8 py-2.5 px-5 border-y border-[#93C5FD]/25">
+            <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-[#F5F5F7]">
+              Janeiro de 2027 • Brasília/DF
+            </p>
+          </div>
+
+          <p className="mt-5 sm:mt-6 text-base sm:text-lg text-[#D7E3F5] max-w-md leading-relaxed">
+            Boas festas! Nos vemos em quadra em 2027.
+          </p>
+
+          <p className="mt-2.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-[#93B4E8]">
+            Mais informações em breve
+          </p>
+        </div>
+
+        {/* Rodapé discreto da abertura */}
+        <div className="relative z-10 flex items-center justify-center border-t border-[#93C5FD]/15 pt-4">
+          <a
+            href="#campeoes"
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C7D9F4] hover:text-white transition-colors"
+          >
+            <span>Galeria dos campeões</span>
+            <ArrowDown className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </section>
+
+      {/* 2. GALERIA DOS CAMPEÕES */}
+      <section id="campeoes" aria-labelledby="titulo-campeoes" className="space-y-5 sm:space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#60A5FA]/15 pb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+              Histórico
+            </p>
+            <h2
+              id="titulo-campeoes"
+              className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+            >
+              Galeria dos campeões
+            </h2>
+          </div>
+          <Link
+            href="/campeoes"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C7D9F4] hover:text-white transition-colors self-start sm:self-auto"
+          >
+            <span>Ver página de campeões</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {/* Destaque do Bicampeão (3ª e 4ª Edições — 2026) */}
+        <article className="bg-[#0D1B34] border border-[#60A5FA]/20 border-t-2 border-t-[#FFD60A] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <div className="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[380px] lg:col-span-7 bg-[#060D1A]">
+            <Image
+              src="/campeoes/edicao-3-asallstars.jpg"
+              alt="Asa Sul All Stars, bicampeão do SUDOKUP"
+              fill
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover object-[50%_18%]"
+            />
+          </div>
+
+          <div className="lg:col-span-5 p-5 sm:p-8 flex flex-col justify-between gap-6 sm:gap-8">
+            <div className="space-y-4 sm:space-y-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD60A]">
+                Atual bicampeão • 3ª e 4ª edições
+              </p>
+
+              <div className="flex items-center gap-3.5 sm:gap-4">
+                <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex-shrink-0">
+                  <Image
+                    src="/escudos/asa-sul-all-stars.png"
+                    alt="Escudo Asa Sul All Stars"
+                    fill
+                    sizes="56px"
+                    className="object-contain"
+                  />
+                </div>
+                <h3 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-white leading-[0.95]">
+                  Asa Sul All Stars
+                </h3>
+              </div>
+
+              <p className="text-sm text-[#C7D9F4] leading-relaxed">
+                Campeão nas duas edições de 2026. Na 4ª edição, garantiu o bi ao vencer o Mentirinhas FP por 3 × 1 na final.
+              </p>
             </div>
-            <div>
-              <div className="flex items-center space-x-1.5 text-[#FFD60A] mb-1">
-                <Star className="w-4 h-4 fill-[#FFD60A] text-[#FFD60A]" />
-                <Star className="w-4 h-4 fill-[#FFD60A] text-[#FFD60A]" />
-                <span className="text-xs font-black uppercase tracking-wider text-[#FFD60A] ml-1">
-                  Bicampeão Consecutivo (Edição 3 & 4)
+
+            <div className="border-t border-[#60A5FA]/15 pt-4 sm:pt-5 grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#93B4E8]">
+                  3ª Edição
+                </p>
+                <p className="font-display text-2xl font-bold text-white mt-0.5 tabular-nums">
+                  2026
+                </p>
+              </div>
+              <div className="border-l border-[#60A5FA]/15 pl-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FFD60A]">
+                  4ª Edição
+                </p>
+                <p className="font-display text-2xl font-bold text-white mt-0.5 tabular-nums">
+                  2026
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* Edições Anteriores (2ª e 1ª) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+          {CAMPEOES_ANTERIORES.map(item => (
+            <article
+              key={item.edicao}
+              className="bg-[#0D1B34] border border-[#60A5FA]/15 rounded-2xl overflow-hidden flex flex-col"
+            >
+              <div className="relative aspect-[4/3] sm:aspect-[16/10] bg-[#060D1A]">
+                <Image
+                  src={item.fotoUrl}
+                  alt={`${item.time}, campeão da ${item.edicao} do SUDOKUP`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                  className={`object-cover ${item.objectPosition}`}
+                />
+              </div>
+
+              <div className="p-5 sm:p-6 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#93B4E8]">
+                    {item.edicao} • {item.ano}
+                  </p>
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none">
+                    {item.time}
+                  </h3>
+                </div>
+                <span className="text-xs font-medium text-[#C7D9F4] shrink-0">
+                  Campeão
                 </span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight-apple leading-[1.05]">
-                ASA SUL ALL STARS
-              </h1>
-              <p className="text-sm sm:text-base text-[#D1D1D6] font-semibold mt-1">
-                O Grande Campeão da 4ª Edição do SUDOKUP Brasília! 🏆
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. RETROSPECTO DA 4ª EDIÇÃO — FINAL E ARTILHEIROS */}
+      <section aria-labelledby="titulo-retrospecto" className="space-y-5 sm:space-y-8">
+        <div className="border-b border-[#60A5FA]/15 pb-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+            4ª Edição • 2026
+          </p>
+          <h2
+            id="titulo-retrospecto"
+            className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+          >
+            Retrospecto da 4ª edição
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          {/* Placar da Final */}
+          <div className="lg:col-span-7 bg-[#0D1B34] border border-[#60A5FA]/15 rounded-2xl p-5 sm:p-8 flex flex-col justify-between gap-7 sm:gap-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD60A]">
+                Final
+              </span>
+              <span className="text-xs text-[#93B4E8]">{localFinal}</span>
+            </div>
+
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6 py-2">
+              {/* Time Casa / Campeão */}
+              <div className="flex flex-col items-center text-center gap-2.5">
+                <div className="relative w-14 h-14 sm:w-16 sm:h-16">
+                  <Image
+                    src={finalMatch?.equipeCasa.escudoUrl || '/escudos/asa-sul-all-stars.png'}
+                    alt={finalMatch?.equipeCasa.nome || 'Asa Sul All Stars'}
+                    fill
+                    sizes="64px"
+                    className="object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base font-bold text-white leading-tight">
+                    {finalMatch?.equipeCasa.nome || 'Asa Sul All Stars'}
+                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFD60A] mt-1">
+                    Campeão
+                  </p>
+                </div>
+              </div>
+
+              {/* Placar */}
+              <div className="flex items-center gap-2 sm:gap-3 font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none px-1">
+                <span>{finalMatch?.placarCasa ?? 3}</span>
+                <span className="text-2xl sm:text-3xl text-[#60A5FA]/50">×</span>
+                <span className="text-[#93B4E8]">{finalMatch?.placarVisitante ?? 1}</span>
+              </div>
+
+              {/* Time Visitante / Vice */}
+              <div className="flex flex-col items-center text-center gap-2.5">
+                <div className="relative w-14 h-14 sm:w-16 sm:h-16">
+                  <Image
+                    src={finalMatch?.equipeVisitante.escudoUrl || '/escudos/mentirinhas-fp.png'}
+                    alt={finalMatch?.equipeVisitante.nome || 'Mentirinhas FP'}
+                    fill
+                    sizes="64px"
+                    className="object-contain"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm sm:text-base font-semibold text-[#D7E3F5] leading-tight">
+                    {finalMatch?.equipeVisitante.nome || 'Mentirinhas FP'}
+                  </p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#93B4E8] mt-1">
+                    Vice
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-[#60A5FA]/15 pt-4 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold">
+              {finalMatch ? (
+                <Link
+                  href={`/jogos/${finalMatch.id}`}
+                  className="inline-flex items-center gap-1 text-white hover:text-[#FFD60A] transition-colors py-1"
+                >
+                  <span>Ver súmula da final</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : (
+                <Link
+                  href="/jogos"
+                  className="inline-flex items-center gap-1 text-white hover:text-[#FFD60A] transition-colors py-1"
+                >
+                  <span>Ver tabela de jogos</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              )}
+              <Link
+                href="/mata-mata"
+                className="inline-flex items-center gap-1 text-[#C7D9F4] hover:text-white transition-colors py-1"
+              >
+                <span>Ver chaveamento</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Artilheiros */}
+          <div className="lg:col-span-5 bg-[#0D1B34] border border-[#60A5FA]/15 rounded-2xl p-5 sm:p-8 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#93B4E8]">
+                Artilheiros
+              </span>
+              <Link
+                href="/artilharia"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#C7D9F4] hover:text-white transition-colors"
+              >
+                <span>Ver artilharia</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="divide-y divide-[#60A5FA]/15 my-3 sm:my-4">
+              {ARTILHEIROS_4A_EDICAO.map(atleta => (
+                <div key={atleta.posicao} className="py-4 flex items-center gap-3.5 sm:gap-4">
+                  <span
+                    className={`font-display text-3xl font-extrabold tabular-nums w-8 shrink-0 leading-none ${
+                      atleta.destaque ? 'text-[#FFD60A]' : 'text-[#60A5FA]/60'
+                    }`}
+                  >
+                    {atleta.posicao}
+                  </span>
+
+                  <div className="relative w-10 h-10 shrink-0">
+                    <Image
+                      src={atleta.escudoUrl}
+                      alt={atleta.equipe}
+                      fill
+                      sizes="40px"
+                      className="object-contain"
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-base font-bold text-white leading-snug">
+                      {atleta.nome}
+                    </p>
+                    <p className="text-xs text-[#93B4E8] mt-0.5">
+                      <Link
+                        href={`/equipes/${atleta.slug}`}
+                        className="hover:text-white transition-colors"
+                      >
+                        {atleta.equipe}
+                      </Link>
+                      {' • '}
+                      <span className={atleta.destaque ? 'text-[#FFD60A]' : 'text-[#C7D9F4]'}>
+                        {atleta.titulo}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <p className="border-t border-[#60A5FA]/15 pt-4 text-xs text-[#93B4E8]">
+              Destaques de gols registrados na 4ª edição.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. NÚMEROS DO CAMPEONATO (SOMENTE DADOS REAIS DO BANCO) */}
+      {totalEquipes > 0 && totalPartidas > 0 && (
+        <section aria-labelledby="titulo-numeros" className="space-y-5 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#60A5FA]/15 pb-4">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+                Dados oficiais
+              </p>
+              <h2
+                id="titulo-numeros"
+                className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+              >
+                Números do campeonato
+              </h2>
+            </div>
+            <p className="text-xs text-[#93B4E8]">
+              4ª edição (2026){totalAtletas > 0 ? ` • ${totalAtletas} atletas` : ''}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden">
+            <div className="bg-[#0D1B34] p-5 sm:p-8">
+              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#FFD60A] leading-none">
+                {totalEdicoes}
+              </p>
+              <p className="text-sm font-semibold text-white mt-3">Edições realizadas</p>
+              <p className="text-xs text-[#93B4E8] mt-0.5">2024 a 2026</p>
+            </div>
+
+            <div className="bg-[#0D1B34] p-5 sm:p-8">
+              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
+                {totalEquipes}
+              </p>
+              <p className="text-sm font-semibold text-white mt-3">Equipes</p>
+              <p className="text-xs text-[#93B4E8] mt-0.5">Na 4ª edição</p>
+            </div>
+
+            <div className="bg-[#0D1B34] p-5 sm:p-8">
+              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
+                {totalPartidas}
+              </p>
+              <p className="text-sm font-semibold text-white mt-3">Partidas disputadas</p>
+              <p className="text-xs text-[#93B4E8] mt-0.5">Grupos ao mata-mata</p>
+            </div>
+
+            <div className="bg-[#0D1B34] p-5 sm:p-8">
+              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
+                {totalGols}
+              </p>
+              <p className="text-sm font-semibold text-white mt-3">Gols marcados</p>
+              <p className="text-xs text-[#93B4E8] mt-0.5">
+                {mediaGols ? `Média de ${mediaGols} por jogo` : 'Na 4ª edição'}
               </p>
             </div>
           </div>
+        </section>
+      )}
 
-          <p className="text-[#A1A1A6] text-sm sm:text-base leading-relaxed max-w-2xl">
-            Com uma campanha brilhante e vitória de <strong className="text-white font-bold">3 a 1</strong> sobre o <span className="text-[#D1D1D6]">Mentirinhas FP</span> na Grande Final, o Asa Sul All Stars confirma sua supremacia e ergue a taça mais uma vez na capital federal.
+      {/* 5. LINKS DE NAVEGAÇÃO */}
+      <section aria-labelledby="titulo-navegacao" className="space-y-5 sm:space-y-6">
+        <div className="border-b border-[#60A5FA]/15 pb-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+            Arquivo da 4ª edição
           </p>
-
-          {/* Cards Rápidos com os Jogos Decisivos */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            {/* Card Final */}
-            <div className="bg-black/40 border border-[#FFD60A]/25 rounded-2xl p-3.5 backdrop-blur-md flex items-center justify-between">
-              <div className="space-y-0.5">
-                <div className="flex items-center space-x-1 text-[11px] font-bold text-[#FFD60A]">
-                  <Award className="w-3.5 h-3.5" />
-                  <span>GRANDE FINAL</span>
-                </div>
-                <div className="text-xs text-white font-semibold">
-                  Asa Sul All Stars <span className="text-[#FFD60A] font-black text-sm">3 × 1</span> Mentirinhas
-                </div>
-              </div>
-              <span className="text-[10px] font-bold bg-[#FFD60A]/10 text-[#FFD60A] border border-[#FFD60A]/30 px-2 py-0.5 rounded-full">
-                Taça Conquistada 🏆
-              </span>
-            </div>
-
-            {/* Card Semifinal Histórica */}
-            <div className="bg-black/40 border border-white/[0.1] rounded-2xl p-3.5 backdrop-blur-md flex items-center justify-between">
-              <div className="space-y-0.5">
-                <div className="flex items-center space-x-1 text-[11px] font-bold text-[#0A84FF]">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>SEMIFINAL ÉPICA</span>
-                </div>
-                <div className="text-xs text-white font-semibold">
-                  Politeama <span className="text-white font-black">3 (2) × (3) 3</span> Mentirinhas
-                </div>
-              </div>
-              <span className="text-[10px] font-bold bg-[#0A84FF]/10 text-[#0A84FF] border border-[#0A84FF]/30 px-2 py-0.5 rounded-full">
-                Decisão nos Pênaltis ⚡
-              </span>
-            </div>
-          </div>
-
-          {/* Ações Rápidas */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              href="/campeoes"
-              className="bg-[#FFD60A] hover:bg-[#FFE033] text-black font-extrabold text-xs px-6 py-3 rounded-full transition-all shadow-lg shadow-yellow-500/20 active:scale-95 flex items-center space-x-2"
-            >
-              <Trophy className="w-4 h-4 text-black" />
-              <span>Ver Galeria dos Campeões</span>
-            </Link>
-            <Link
-              href="/mata-mata"
-              className="bg-white/[0.08] hover:bg-white/[0.15] text-[#F5F5F7] font-semibold text-xs px-5 py-3 rounded-full border border-white/[0.12] transition-all flex items-center space-x-1.5"
-            >
-              <span>Chaveamento Final</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/jogos"
-              className="bg-white/[0.04] hover:bg-white/[0.08] text-[#A1A1A6] hover:text-white font-medium text-xs px-4 py-3 rounded-full border border-white/[0.06] transition-all"
-            >
-              Todos os Jogos
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Jogos do Mata-Mata e Decisões */}
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
-              <Trophy className="w-6 h-6 text-[#FFD60A]" />
-              <span>Resultados das Fases Decisivas</span>
-            </h2>
-            <p className="text-xs text-[#86868B] mt-0.5">
-              Confrontos das Semifinais, Grande Final e últimos jogos do torneio.
-            </p>
-          </div>
-          <Link href="/jogos" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
-            <span>Ver Todos</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
+          <h2
+            id="titulo-navegacao"
+            className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+          >
+            Acompanhe tudo do torneio
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ultimosResultados.slice(0, 6).map(p => (
-            <CardPartida key={p.id} {...p} dataHora={p.dataHora} status={p.status as any} fase={p.fase} />
+        <nav
+          aria-label="Seções do campeonato"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden"
+        >
+          {navegacao.map(item => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group bg-[#0D1B34] hover:bg-[#13264A] active:bg-[#162E57] min-h-[72px] p-5 sm:p-6 flex items-center justify-between gap-4 transition-colors"
+            >
+              <div>
+                <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-white group-hover:text-[#FFD60A] transition-colors leading-none">
+                  {item.titulo}
+                </h3>
+                <p className="text-xs text-[#93B4E8] mt-1.5">{item.detalhe}</p>
+              </div>
+              <ArrowUpRight className="w-5 h-5 text-[#60A5FA]/60 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+            </Link>
           ))}
-        </div>
-      </div>
-
-      {/* Classificação Resumida dos Grupos */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-white tracking-tight-apple">Classificação dos Grupos</h2>
-            <p className="text-xs text-[#86868B] mt-0.5">Desempenho oficial das 15 equipes na Fase de Grupos.</p>
-          </div>
-          <Link href="/classificacao" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
-            <span>Tabela Completa</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-        <TabelaClassificacao grupos={classificacoes} />
-      </div>
-
-      {/* Artilharia */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-white tracking-tight-apple flex items-center space-x-2">
-              <Flame className="w-5 h-5 text-[#FF453A]" />
-              <span>Artilharia do Campeonato</span>
-            </h2>
-            <p className="text-xs text-[#86868B] mt-0.5">Principais goleadores da 4ª Edição do SUDOKUP.</p>
-          </div>
-          <Link href="/artilharia" className="text-xs font-semibold text-[#0A84FF] hover:underline flex items-center space-x-0.5">
-            <span>Ranking Completo</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-        <RankingArtilharia artilheiros={artilheiros.slice(0, 5)} />
-      </div>
+        </nav>
+      </section>
     </div>
   );
 }
-
