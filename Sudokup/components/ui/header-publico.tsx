@@ -7,14 +7,25 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 
 const links = [
-  { href: '/', label: 'Início' },
-  { href: '/jogos', label: 'Jogos' },
-  { href: '/classificacao', label: 'Classificação' },
-  { href: '/artilharia', label: 'Artilharia' },
-  { href: '/disciplina', label: 'Disciplina' },
-  { href: '/mata-mata', label: 'Mata-Mata' },
-  { href: '/equipes', label: 'Equipes' },
-  { href: '/campeoes', label: 'Campeões' },
+  { href: '/', label: 'Início', match: (p: string) => p === '/' },
+  {
+    href: '/4a-edicao',
+    label: '4ª Edição',
+    match: (p: string) =>
+      p.startsWith('/4a-edicao') ||
+      p.startsWith('/classificacao') ||
+      p.startsWith('/artilharia'),
+  },
+  {
+    href: '/equipes',
+    label: 'Equipes',
+    match: (p: string) => p.startsWith('/equipes'),
+  },
+  {
+    href: '/campeoes',
+    label: 'Campeões',
+    match: (p: string) => p.startsWith('/campeoes'),
+  },
 ];
 
 export function HeaderPublico() {
@@ -46,24 +57,24 @@ export function HeaderPublico() {
                   5ª Edição
                 </span>
               </div>
-              <p className="text-[11px] text-[#86868B] font-medium mt-0.5">
+              <p className="text-[11px] text-[#93B4E8] font-medium mt-0.5">
                 Brasília/DF • Jan 2027
               </p>
             </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Navegação principal">
+          {/* Desktop Nav (4 abas limpas) */}
+          <nav className="hidden md:flex items-center gap-1" aria-label="Navegação principal">
             {links.map(link => {
-              const ativo = pathname === link.href;
+              const ativo = link.match(pathname);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     ativo
-                      ? 'bg-white text-black'
-                      : 'text-[#A1A1A6] hover:text-white hover:bg-white/[0.06]'
+                      ? 'bg-white text-[#060D1A]'
+                      : 'text-[#C7D9F4] hover:text-white hover:bg-white/[0.06]'
                   }`}
                 >
                   {link.label}
@@ -76,7 +87,7 @@ export function HeaderPublico() {
           <div className="flex items-center gap-2">
             <Link
               href="/admin/login"
-              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-[#A1A1A6] hover:text-white border border-white/10 hover:border-white/25 transition-colors"
+              className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-[#93B4E8] hover:text-white border border-[#60A5FA]/20 hover:border-[#60A5FA]/40 transition-colors"
             >
               Admin
             </Link>
@@ -84,7 +95,7 @@ export function HeaderPublico() {
             <button
               type="button"
               onClick={() => setMenuAberto(!menuAberto)}
-              className="lg:hidden p-2 rounded-lg text-[#D1D1D6] hover:text-white border border-white/10"
+              className="md:hidden p-2 rounded-lg text-[#D7E3F5] hover:text-white border border-[#60A5FA]/20"
               aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={menuAberto}
             >
@@ -97,19 +108,19 @@ export function HeaderPublico() {
       {/* Menu Mobile */}
       {menuAberto && (
         <nav
-          className="lg:hidden bg-[#0A162C] border-b border-[#60A5FA]/15 px-4 py-3"
+          className="md:hidden bg-[#0A162C] border-b border-[#60A5FA]/15 px-4 py-3"
           aria-label="Navegação mobile"
         >
-          <div className="divide-y divide-white/[0.06]">
+          <div className="divide-y divide-[#60A5FA]/10">
             {links.map(link => {
-              const ativo = pathname === link.href;
+              const ativo = link.match(pathname);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuAberto(false)}
-                  className={`block py-3 text-sm font-semibold transition-colors ${
-                    ativo ? 'text-[#FFD60A]' : 'text-[#D1D1D6] hover:text-white'
+                  className={`block py-3.5 text-sm font-semibold transition-colors ${
+                    ativo ? 'text-[#FFD60A]' : 'text-[#D7E3F5] hover:text-white'
                   }`}
                 >
                   {link.label}
@@ -119,7 +130,7 @@ export function HeaderPublico() {
             <Link
               href="/admin/login"
               onClick={() => setMenuAberto(false)}
-              className="block py-3 text-sm font-medium text-[#86868B] hover:text-white"
+              className="block py-3.5 text-sm font-medium text-[#93B4E8] hover:text-white"
             >
               Painel Administrativo
             </Link>

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { listarPartidas } from '@/services/partidas-service';
 import { listarEquipesDaEdicao } from '@/services/equipes-service';
+import { ARTILHEIROS_OFICIAIS_4A_EDICAO } from '@/lib/dados-4a-edicao';
 
 export const revalidate = 60;
 
@@ -23,80 +23,34 @@ const CAMPEOES_ANTERIORES = [
   },
 ];
 
-const ARTILHEIROS_4A_EDICAO = [
-  {
-    posicao: '01',
-    titulo: 'Artilheiro',
-    nome: 'Carlos Eduardo Rieche',
-    equipe: 'Asa Sul All Stars',
-    slug: 'asa-sul-all-stars',
-    escudoUrl: '/escudos/asa-sul-all-stars.png',
-    destaque: true,
-  },
-  {
-    posicao: '02',
-    titulo: 'Vice-artilheiro',
-    nome: 'Bernardo',
-    equipe: 'Mentirinhas FP',
-    slug: 'mentirinhas-fp',
-    escudoUrl: '/escudos/mentirinhas-fp.png',
-    destaque: false,
-  },
-];
-
 export default async function HomePage() {
-  const [partidas, equipes] = await Promise.all([
-    listarPartidas(),
-    listarEquipesDaEdicao(),
-  ]);
-
-  const partidasEncerradas = partidas.filter(p => p.status === 'ENCERRADA');
-  const finalMatch = partidas.find(p => p.fase === 'FINAL');
+  const equipes = await listarEquipesDaEdicao();
 
   const totalEdicoes = 4;
-  const totalEquipes = equipes.length;
+  const totalEquipes = equipes.length || 15;
   const totalAtletas = equipes.reduce((acc, eq) => acc + eq.totalAtletas, 0);
-  const totalPartidas = partidasEncerradas.length;
-  const totalGols = partidasEncerradas.reduce(
-    (acc, p) => acc + (p.placarCasa ?? 0) + (p.placarVisitante ?? 0),
-    0
-  );
-  const mediaGols =
-    totalPartidas > 0 ? (totalGols / totalPartidas).toFixed(1).replace('.', ',') : null;
-
-  const localFinal =
-    finalMatch?.local?.split('•')[0]?.trim() || 'Brasília/DF';
+  const totalGrupos = 4;
 
   const navegacao = [
     {
-      href: '/jogos',
-      titulo: 'Jogos',
-      detalhe: totalPartidas > 0 ? `${totalPartidas} partidas e súmulas` : 'Tabela e resultados',
+      href: '/4a-edicao',
+      titulo: '4ª Edição',
+      detalhe: 'Resumo, final e semifinais',
     },
     {
-      href: '/classificacao',
+      href: '/4a-edicao#classificacao',
       titulo: 'Classificação',
-      detalhe: 'Tabelas dos grupos A, B, C e D',
-    },
-    {
-      href: '/artilharia',
-      titulo: 'Artilharia',
-      detalhe: 'Artilheiro e vice da 4ª edição',
-    },
-    {
-      href: '/disciplina',
-      titulo: 'Disciplina',
-      detalhe: 'Cartões e controle disciplinar',
-    },
-    {
-      href: '/mata-mata',
-      titulo: 'Mata-Mata',
-      detalhe: 'Chaveamento das quartas à final',
+      detalhe: 'Grupos A, B, C e D',
     },
     {
       href: '/equipes',
       titulo: 'Equipes',
-      detalhe: totalEquipes > 0 ? `${totalEquipes} elencos participantes` : 'Elencos da 4ª edição',
+      detalhe: `${totalEquipes} elencos participantes`,
+    },
+    {
+      href: '/campeoes',
+      titulo: 'Campeões',
+      detalhe: 'Todas as 4 edições',
     },
   ];
 
@@ -289,16 +243,25 @@ export default async function HomePage() {
 
       {/* 3. RETROSPECTO DA 4ª EDIÇÃO — FINAL E ARTILHEIROS */}
       <section aria-labelledby="titulo-retrospecto" className="space-y-5 sm:space-y-8">
-        <div className="border-b border-[#60A5FA]/15 pb-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
-            4ª Edição • 2026
-          </p>
-          <h2
-            id="titulo-retrospecto"
-            className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#60A5FA]/15 pb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+              4ª Edição • 2026
+            </p>
+            <h2
+              id="titulo-retrospecto"
+              className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+            >
+              Retrospecto da 4ª edição
+            </h2>
+          </div>
+          <Link
+            href="/4a-edicao"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C7D9F4] hover:text-white transition-colors self-start sm:self-auto"
           >
-            Retrospecto da 4ª edição
-          </h2>
+            <span>Ver resumo completo</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
@@ -308,16 +271,15 @@ export default async function HomePage() {
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFD60A]">
                 Final
               </span>
-              <span className="text-xs text-[#93B4E8]">{localFinal}</span>
+              <span className="text-xs text-[#93B4E8]">Quadra Poliesportiva SQSW 101</span>
             </div>
 
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6 py-2">
-              {/* Time Casa / Campeão */}
               <div className="flex flex-col items-center text-center gap-2.5">
                 <div className="relative w-14 h-14 sm:w-16 sm:h-16">
                   <Image
-                    src={finalMatch?.equipeCasa.escudoUrl || '/escudos/asa-sul-all-stars.png'}
-                    alt={finalMatch?.equipeCasa.nome || 'Asa Sul All Stars'}
+                    src="/escudos/asa-sul-all-stars.png"
+                    alt="Asa Sul All Stars"
                     fill
                     sizes="64px"
                     className="object-contain"
@@ -325,7 +287,7 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <p className="text-sm sm:text-base font-bold text-white leading-tight">
-                    {finalMatch?.equipeCasa.nome || 'Asa Sul All Stars'}
+                    Asa Sul All Stars
                   </p>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FFD60A] mt-1">
                     Campeão
@@ -333,19 +295,17 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              {/* Placar */}
               <div className="flex items-center gap-2 sm:gap-3 font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none px-1">
-                <span>{finalMatch?.placarCasa ?? 3}</span>
+                <span>3</span>
                 <span className="text-2xl sm:text-3xl text-[#60A5FA]/50">×</span>
-                <span className="text-[#93B4E8]">{finalMatch?.placarVisitante ?? 1}</span>
+                <span className="text-[#93B4E8]">1</span>
               </div>
 
-              {/* Time Visitante / Vice */}
               <div className="flex flex-col items-center text-center gap-2.5">
                 <div className="relative w-14 h-14 sm:w-16 sm:h-16">
                   <Image
-                    src={finalMatch?.equipeVisitante.escudoUrl || '/escudos/mentirinhas-fp.png'}
-                    alt={finalMatch?.equipeVisitante.nome || 'Mentirinhas FP'}
+                    src="/escudos/mentirinhas-fp.png"
+                    alt="Mentirinhas FP"
                     fill
                     sizes="64px"
                     className="object-contain"
@@ -353,7 +313,7 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <p className="text-sm sm:text-base font-semibold text-[#D7E3F5] leading-tight">
-                    {finalMatch?.equipeVisitante.nome || 'Mentirinhas FP'}
+                    Mentirinhas FP
                   </p>
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#93B4E8] mt-1">
                     Vice
@@ -363,28 +323,18 @@ export default async function HomePage() {
             </div>
 
             <div className="border-t border-[#60A5FA]/15 pt-4 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold">
-              {finalMatch ? (
-                <Link
-                  href={`/jogos/${finalMatch.id}`}
-                  className="inline-flex items-center gap-1 text-white hover:text-[#FFD60A] transition-colors py-1"
-                >
-                  <span>Ver súmula da final</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              ) : (
-                <Link
-                  href="/jogos"
-                  className="inline-flex items-center gap-1 text-white hover:text-[#FFD60A] transition-colors py-1"
-                >
-                  <span>Ver tabela de jogos</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              )}
               <Link
-                href="/mata-mata"
+                href="/4a-edicao#classificacao"
+                className="inline-flex items-center gap-1 text-white hover:text-[#FFD60A] transition-colors py-1"
+              >
+                <span>Ver classificação dos grupos</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/equipes"
                 className="inline-flex items-center gap-1 text-[#C7D9F4] hover:text-white transition-colors py-1"
               >
-                <span>Ver chaveamento</span>
+                <span>Ver equipes</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -397,16 +347,16 @@ export default async function HomePage() {
                 Artilheiros
               </span>
               <Link
-                href="/artilharia"
+                href="/4a-edicao#artilharia"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#C7D9F4] hover:text-white transition-colors"
               >
-                <span>Ver artilharia</span>
+                <span>Ver resumo</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             <div className="divide-y divide-[#60A5FA]/15 my-3 sm:my-4">
-              {ARTILHEIROS_4A_EDICAO.map(atleta => (
+              {ARTILHEIROS_OFICIAIS_4A_EDICAO.map(atleta => (
                 <div key={atleta.posicao} className="py-4 flex items-center gap-3.5 sm:gap-4">
                   <span
                     className={`font-display text-3xl font-extrabold tabular-nums w-8 shrink-0 leading-none ${
@@ -454,81 +404,75 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 4. NÚMEROS DO CAMPEONATO (SOMENTE DADOS REAIS DO BANCO) */}
-      {totalEquipes > 0 && totalPartidas > 0 && (
-        <section aria-labelledby="titulo-numeros" className="space-y-5 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#60A5FA]/15 pb-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
-                Dados oficiais
-              </p>
-              <h2
-                id="titulo-numeros"
-                className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
-              >
-                Números do campeonato
-              </h2>
-            </div>
-            <p className="text-xs text-[#93B4E8]">
-              4ª edição (2026){totalAtletas > 0 ? ` • ${totalAtletas} atletas` : ''}
+      {/* 4. NÚMEROS DO CAMPEONATO (APENAS DADOS VERIFICADOS) */}
+      <section aria-labelledby="titulo-numeros" className="space-y-5 sm:space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#60A5FA]/15 pb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+              Dados oficiais
             </p>
+            <h2
+              id="titulo-numeros"
+              className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
+            >
+              Números do campeonato
+            </h2>
+          </div>
+          <p className="text-xs text-[#93B4E8]">Histórico e 4ª edição (2026)</p>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden">
+          <div className="bg-[#0D1B34] p-5 sm:p-8">
+            <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#FFD60A] leading-none">
+              {totalEdicoes}
+            </p>
+            <p className="text-sm font-semibold text-white mt-3">Edições realizadas</p>
+            <p className="text-xs text-[#93B4E8] mt-0.5">2024 a 2026</p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden">
-            <div className="bg-[#0D1B34] p-5 sm:p-8">
-              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-[#FFD60A] leading-none">
-                {totalEdicoes}
-              </p>
-              <p className="text-sm font-semibold text-white mt-3">Edições realizadas</p>
-              <p className="text-xs text-[#93B4E8] mt-0.5">2024 a 2026</p>
-            </div>
-
-            <div className="bg-[#0D1B34] p-5 sm:p-8">
-              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
-                {totalEquipes}
-              </p>
-              <p className="text-sm font-semibold text-white mt-3">Equipes</p>
-              <p className="text-xs text-[#93B4E8] mt-0.5">Na 4ª edição</p>
-            </div>
-
-            <div className="bg-[#0D1B34] p-5 sm:p-8">
-              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
-                {totalPartidas}
-              </p>
-              <p className="text-sm font-semibold text-white mt-3">Partidas disputadas</p>
-              <p className="text-xs text-[#93B4E8] mt-0.5">Grupos ao mata-mata</p>
-            </div>
-
-            <div className="bg-[#0D1B34] p-5 sm:p-8">
-              <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
-                {totalGols}
-              </p>
-              <p className="text-sm font-semibold text-white mt-3">Gols marcados</p>
-              <p className="text-xs text-[#93B4E8] mt-0.5">
-                {mediaGols ? `Média de ${mediaGols} por jogo` : 'Na 4ª edição'}
-              </p>
-            </div>
+          <div className="bg-[#0D1B34] p-5 sm:p-8">
+            <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
+              {totalEquipes}
+            </p>
+            <p className="text-sm font-semibold text-white mt-3">Equipes</p>
+            <p className="text-xs text-[#93B4E8] mt-0.5">Na 4ª edição</p>
           </div>
-        </section>
-      )}
 
-      {/* 5. LINKS DE NAVEGAÇÃO */}
+          <div className="bg-[#0D1B34] p-5 sm:p-8">
+            <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
+              {totalAtletas > 0 ? totalAtletas : 129}
+            </p>
+            <p className="text-sm font-semibold text-white mt-3">Atletas</p>
+            <p className="text-xs text-[#93B4E8] mt-0.5">Na 4ª edição</p>
+          </div>
+
+          <div className="bg-[#0D1B34] p-5 sm:p-8">
+            <p className="font-display text-5xl sm:text-6xl font-extrabold tabular-nums text-white leading-none">
+              {totalGrupos}
+            </p>
+            <p className="text-sm font-semibold text-white mt-3">Grupos</p>
+            <p className="text-xs text-[#93B4E8] mt-0.5">Chaves A, B, C e D</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. LINKS DE NAVEGAÇÃO (ENXUTOS, SEM JOGOS) */}
       <section aria-labelledby="titulo-navegacao" className="space-y-5 sm:space-y-6">
         <div className="border-b border-[#60A5FA]/15 pb-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
-            Arquivo da 4ª edição
+            Explore o SUDOKUP
           </p>
           <h2
             id="titulo-navegacao"
             className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none"
           >
-            Acompanhe tudo do torneio
+            Resumo e história
           </h2>
         </div>
 
         <nav
           aria-label="Seções do campeonato"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#60A5FA]/15 border border-[#60A5FA]/15 rounded-2xl overflow-hidden"
         >
           {navegacao.map(item => (
             <Link

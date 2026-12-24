@@ -20,25 +20,21 @@ export function FooterPublico() {
               <span className="font-display text-base font-extrabold tracking-wide text-white uppercase">
                 SUDOKUP
               </span>
-              <p className="text-[11px] text-[#86868B]">
+              <p className="text-[11px] text-[#93B4E8]">
                 Campeonato de Futsal • Brasília/DF
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[#86868B]">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[#93B4E8]">
             <Link href="/" className="hover:text-white transition-colors">Início</Link>
-            <Link href="/jogos" className="hover:text-white transition-colors">Jogos</Link>
-            <Link href="/classificacao" className="hover:text-white transition-colors">Classificação</Link>
-            <Link href="/artilharia" className="hover:text-white transition-colors">Artilharia</Link>
-            <Link href="/disciplina" className="hover:text-white transition-colors">Disciplina</Link>
-            <Link href="/mata-mata" className="hover:text-white transition-colors">Mata-Mata</Link>
+            <Link href="/4a-edicao" className="hover:text-white transition-colors">4ª Edição</Link>
             <Link href="/equipes" className="hover:text-white transition-colors">Equipes</Link>
             <Link href="/campeoes" className="hover:text-white transition-colors">Campeões</Link>
             <Link href="/admin/login" className="hover:text-white transition-colors">Admin</Link>
           </div>
 
-          <p className="text-[11px] text-[#545458] text-center">
+          <p className="text-[11px] text-[#64748B] text-center">
             © 2026–2027 SUDOKUP • Brasília/DF
           </p>
         </div>

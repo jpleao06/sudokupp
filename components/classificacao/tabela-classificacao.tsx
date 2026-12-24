@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import Link from 'next/link';
 import { EquipeEstatistica, Grupo } from '@/lib/sudokup-engine/types';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -19,42 +20,45 @@ export function TabelaClassificacao({ grupos }: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Apple Segmented Control para Grupos */}
-      <div className="flex items-center justify-center sm:justify-start">
-        <div className="inline-flex bg-white/[0.06] p-1 rounded-2xl border border-white/[0.08]">
-          {listaGrupos.map(g => (
-            <button
-              key={g}
-              onClick={() => setGrupoAtivo(g)}
-              className={`px-5 py-2 rounded-xl text-xs font-semibold tracking-tight-apple transition-all duration-200 ${
-                grupoAtivo === g
-                  ? 'bg-white text-black font-bold shadow-md'
-                  : 'text-[#86868B] hover:text-white'
-              }`}
-            >
-              Grupo {g}
-            </button>
-          ))}
-        </div>
+    <div className="space-y-4 sm:space-y-5">
+      {/* Seletor de Grupos */}
+      <div className="grid grid-cols-4 sm:inline-grid gap-1 bg-[#0A162C] p-1 rounded-xl border border-[#60A5FA]/15">
+        {listaGrupos.map(g => (
+          <button
+            key={g}
+            type="button"
+            onClick={() => {
+              setGrupoAtivo(g);
+              setDetalhesExpandidos(null);
+            }}
+            className={`px-3 sm:px-5 py-2.5 sm:py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${
+              grupoAtivo === g
+                ? 'bg-white text-[#060D1A]'
+                : 'text-[#93B4E8] hover:text-white'
+            }`}
+          >
+            Grupo {g}
+          </button>
+        ))}
       </div>
 
-      {/* Tabela Apple Card */}
-      <div className="bg-[#121215]/90 border border-white/[0.08] rounded-3xl overflow-hidden shadow-xl">
-        <div className="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
-          <div className="flex items-center space-x-2">
-            <span className="w-2 h-2 rounded-full bg-[#0A84FF]"></span>
-            <h3 className="font-bold text-base text-white tracking-tight-apple">Grupo {grupoAtivo}</h3>
-          </div>
-          <span className="text-xs text-[#86868B] font-medium">Os 2 primeiros avançam</span>
+      {/* Tabela */}
+      <div className="bg-[#0D1B34] border border-[#60A5FA]/15 rounded-2xl overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 border-b border-[#60A5FA]/15 flex items-center justify-between gap-2">
+          <h3 className="font-display text-xl font-extrabold uppercase tracking-tight text-white">
+            Grupo {grupoAtivo}
+          </h3>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#93B4E8]">
+            2 primeiros avançam
+          </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-white/[0.02] text-[#86868B] font-semibold text-[11px] uppercase tracking-wider border-b border-white/[0.06]">
+            <thead className="bg-[#0A162C]/70 text-[#93B4E8] font-semibold text-[11px] uppercase tracking-wider border-b border-[#60A5FA]/15">
               <tr>
-                <th className="py-3 px-4 text-center w-10">#</th>
-                <th className="py-3 px-4">Equipe</th>
+                <th className="py-3 pl-4 pr-2 text-center w-10">#</th>
+                <th className="py-3 px-2 sm:px-4">Equipe</th>
                 <th className="py-3 px-2 text-center">J</th>
                 <th className="py-3 px-2 text-center hidden sm:table-cell">V</th>
                 <th className="py-3 px-2 text-center hidden sm:table-cell">VP</th>
@@ -63,30 +67,29 @@ export function TabelaClassificacao({ grupos }: Props) {
                 <th className="py-3 px-2 text-center hidden md:table-cell">GP</th>
                 <th className="py-3 px-2 text-center hidden md:table-cell">GC</th>
                 <th className="py-3 px-2 text-center">SG</th>
-                <th className="py-3 px-4 text-center font-bold text-white">PTS</th>
-                <th className="py-3 px-2 text-center sm:hidden"></th>
+                <th className="py-3 px-3 sm:px-4 text-center font-bold text-white">PTS</th>
+                <th className="py-3 pr-3 pl-1 text-center sm:hidden w-8"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.04]">
+            <tbody className="divide-y divide-[#60A5FA]/10">
               {grupos[grupoAtivo]?.map(eq => {
                 const classificado = eq.classificado;
                 const expandido = detalhesExpandidos === eq.equipeId;
 
                 return (
-                  <>
+                  <Fragment key={eq.equipeId}>
                     <tr
-                      key={eq.equipeId}
-                      className={`hover:bg-white/[0.03] transition-colors ${
-                        classificado ? 'bg-[#0A84FF]/[0.03]' : ''
+                      className={`hover:bg-[#13264A]/60 transition-colors ${
+                        classificado ? 'bg-[#60A5FA]/[0.05]' : ''
                       }`}
                     >
                       {/* Posição */}
-                      <td className="py-3.5 px-4 text-center">
+                      <td className="py-3.5 pl-4 pr-2 text-center">
                         <span
-                          className={`w-6 h-6 rounded-full inline-flex items-center justify-center font-bold text-xs ${
+                          className={`w-6 h-6 rounded-md inline-flex items-center justify-center font-display font-extrabold text-sm tabular-nums ${
                             classificado
-                              ? 'bg-[#0A84FF] text-white shadow-sm'
-                              : 'text-[#86868B]'
+                              ? 'bg-[#FFD60A] text-[#060D1A]'
+                              : 'text-[#93B4E8]'
                           }`}
                         >
                           {eq.posicao}
@@ -94,89 +97,141 @@ export function TabelaClassificacao({ grupos }: Props) {
                       </td>
 
                       {/* Equipe */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-7 h-7 flex items-center justify-center font-bold text-white text-[10px] flex-shrink-0">
+                      <td className="py-3.5 px-2 sm:px-4">
+                        <Link
+                          href={`/equipes/${eq.slug}`}
+                          className="flex items-center gap-2.5 sm:gap-3 group"
+                        >
+                          <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
                             {eq.escudoUrl ? (
-                              <img src={eq.escudoUrl} alt={eq.nome} className="w-7 h-7 object-contain" />
+                              <img
+                                src={eq.escudoUrl}
+                                alt={eq.nome}
+                                className="w-7 h-7 object-contain"
+                              />
                             ) : (
-                              <div className="w-7 h-7 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center">
-                                <span>{eq.nomeCurto.substring(0, 2).toUpperCase()}</span>
-                              </div>
+                              <span className="text-[10px] font-bold text-white">
+                                {eq.nomeCurto.substring(0, 2).toUpperCase()}
+                              </span>
                             )}
                           </div>
-                          <div>
-                            <span className="font-semibold text-white tracking-tight-apple block">
-                              {eq.nome}
-                            </span>
-                          </div>
-                        </div>
+                          <span className="font-semibold text-white group-hover:text-[#FFD60A] transition-colors truncate">
+                            {eq.nome}
+                          </span>
+                        </Link>
                       </td>
 
                       {/* J */}
-                      <td className="py-3.5 px-2 text-center text-[#D1D1D6] font-medium">{eq.jogos}</td>
+                      <td className="py-3.5 px-2 text-center text-[#D7E3F5] tabular-nums">
+                        {eq.jogos}
+                      </td>
 
                       {/* V, VP, DP, D */}
-                      <td className="py-3.5 px-2 text-center text-[#D1D1D6] hidden sm:table-cell">{eq.vitorias}</td>
-                      <td className="py-3.5 px-2 text-center text-[#FFD60A] font-medium hidden sm:table-cell">{eq.vitoriasPenaltis}</td>
-                      <td className="py-3.5 px-2 text-center text-[#FF9F0A] hidden sm:table-cell">{eq.derrotasPenaltis}</td>
-                      <td className="py-3.5 px-2 text-center text-[#86868B] hidden sm:table-cell">{eq.derrotas}</td>
+                      <td className="py-3.5 px-2 text-center text-[#D7E3F5] tabular-nums hidden sm:table-cell">
+                        {eq.vitorias}
+                      </td>
+                      <td className="py-3.5 px-2 text-center text-[#FFD60A] tabular-nums hidden sm:table-cell">
+                        {eq.vitoriasPenaltis}
+                      </td>
+                      <td className="py-3.5 px-2 text-center text-[#C7D9F4] tabular-nums hidden sm:table-cell">
+                        {eq.derrotasPenaltis}
+                      </td>
+                      <td className="py-3.5 px-2 text-center text-[#93B4E8] tabular-nums hidden sm:table-cell">
+                        {eq.derrotas}
+                      </td>
 
                       {/* GP, GC */}
-                      <td className="py-3.5 px-2 text-center text-[#D1D1D6] hidden md:table-cell">{eq.golsPro}</td>
-                      <td className="py-3.5 px-2 text-center text-[#86868B] hidden md:table-cell">{eq.golsContra}</td>
+                      <td className="py-3.5 px-2 text-center text-[#D7E3F5] tabular-nums hidden md:table-cell">
+                        {eq.golsPro}
+                      </td>
+                      <td className="py-3.5 px-2 text-center text-[#93B4E8] tabular-nums hidden md:table-cell">
+                        {eq.golsContra}
+                      </td>
 
                       {/* SG */}
-                      <td className="py-3.5 px-2 text-center font-semibold">
-                        <span className={eq.saldoGols > 0 ? 'text-[#30D158]' : eq.saldoGols < 0 ? 'text-[#FF453A]' : 'text-[#86868B]'}>
+                      <td className="py-3.5 px-2 text-center font-semibold tabular-nums">
+                        <span
+                          className={
+                            eq.saldoGols > 0
+                              ? 'text-[#30D158]'
+                              : eq.saldoGols < 0
+                                ? 'text-[#FF453A]'
+                                : 'text-[#93B4E8]'
+                          }
+                        >
                           {eq.saldoGols > 0 ? `+${eq.saldoGols}` : eq.saldoGols}
                         </span>
                       </td>
 
                       {/* PTS */}
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="font-bold text-base text-white tracking-tight-apple">
+                      <td className="py-3.5 px-3 sm:px-4 text-center">
+                        <span className="font-display text-lg font-extrabold text-white tabular-nums">
                           {eq.pontos}
                         </span>
                       </td>
 
                       {/* Toggle Mobile */}
-                      <td className="py-3.5 px-2 text-center sm:hidden">
+                      <td className="py-3.5 pr-3 pl-1 text-center sm:hidden">
                         <button
+                          type="button"
                           onClick={() => toggleDetalhe(eq.equipeId)}
-                          className="p-1 rounded-lg text-[#86868B] hover:text-white"
+                          aria-label={`Ver detalhes de ${eq.nome}`}
+                          className="p-1.5 rounded-lg text-[#93B4E8] hover:text-white"
                         >
-                          {expandido ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          {expandido ? (
+                            <ChevronUp className="w-4 h-4" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4" />
+                          )}
                         </button>
                       </td>
                     </tr>
 
                     {/* Detalhes Expandidos Mobile */}
                     {expandido && (
-                      <tr className="bg-white/[0.02] sm:hidden">
-                        <td colSpan={6} className="p-3 border-b border-white/[0.04]">
+                      <tr className="bg-[#0A162C]/80 sm:hidden">
+                        <td colSpan={6} className="px-4 py-3 border-b border-[#60A5FA]/10">
                           <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                            <div className="bg-white/[0.04] p-2 rounded-xl">
-                              <span className="text-[#86868B] text-[10px] block">VITÓRIAS</span>
-                              <span className="font-bold text-white">{eq.vitorias} / {eq.vitoriasPenaltis} PK</span>
+                            <div className="py-1.5">
+                              <span className="text-[#93B4E8] text-[10px] uppercase tracking-wider block">
+                                Vitórias
+                              </span>
+                              <span className="font-bold text-white tabular-nums">
+                                {eq.vitorias}
+                                {eq.vitoriasPenaltis > 0 ? ` (+${eq.vitoriasPenaltis} PK)` : ''}
+                              </span>
                             </div>
-                            <div className="bg-white/[0.04] p-2 rounded-xl">
-                              <span className="text-[#86868B] text-[10px] block">DERROTAS</span>
-                              <span className="font-bold text-white">{eq.derrotas} / {eq.derrotasPenaltis} PK</span>
+                            <div className="py-1.5 border-x border-[#60A5FA]/15">
+                              <span className="text-[#93B4E8] text-[10px] uppercase tracking-wider block">
+                                Derrotas
+                              </span>
+                              <span className="font-bold text-white tabular-nums">
+                                {eq.derrotas}
+                                {eq.derrotasPenaltis > 0 ? ` (+${eq.derrotasPenaltis} PK)` : ''}
+                              </span>
                             </div>
-                            <div className="bg-white/[0.04] p-2 rounded-xl">
-                              <span className="text-[#86868B] text-[10px] block">GOLS (GP/GC)</span>
-                              <span className="font-bold text-white">{eq.golsPro} / {eq.golsContra}</span>
+                            <div className="py-1.5">
+                              <span className="text-[#93B4E8] text-[10px] uppercase tracking-wider block">
+                                Gols (GP/GC)
+                              </span>
+                              <span className="font-bold text-white tabular-nums">
+                                {eq.golsPro} / {eq.golsContra}
+                              </span>
                             </div>
                           </div>
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>
           </table>
+        </div>
+
+        <div className="px-5 sm:px-6 py-3 bg-[#0A162C]/50 border-t border-[#60A5FA]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#93B4E8]">
+          <span>Vitória: 3 pts • Vitória nos pênaltis: 2 pts • Derrota nos pênaltis: 1 pt</span>
+          <span className="sm:hidden">Toque na seta para ver GP/GC</span>
         </div>
       </div>
     </div>

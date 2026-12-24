@@ -1,18 +1,22 @@
-import { listarEquipesDaEdicao } from '@/services/equipes-service';
 import Link from 'next/link';
-import { Users, Trophy, Star, Medal } from 'lucide-react';
+import { listarEquipesDaEdicao } from '@/services/equipes-service';
 
-export const revalidate = 10;
+export const revalidate = 60;
 
 export default async function EquipesPage() {
   const equipes = await listarEquipesDaEdicao();
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-white tracking-tight-apple">Equipes Oficiais</h1>
-        <p className="text-[#86868B] text-sm mt-1">
-          As 15 equipes que disputaram o SUDOKUP 4ª Edição em Brasília.
+    <div className="space-y-8 pb-8">
+      <div className="border-b border-[#60A5FA]/15 pb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#93B4E8]">
+          4ª Edição • 2026
+        </p>
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight text-white mt-1 leading-none">
+          Equipes participantes
+        </h1>
+        <p className="text-[#C7D9F4] text-sm mt-2">
+          As {equipes.length} equipes que disputaram a 4ª edição em Brasília/DF. Toque em um time para ver o elenco.
         </p>
       </div>
 
@@ -20,63 +24,60 @@ export default async function EquipesPage() {
         {equipes.map(eq => {
           const isCampeao = eq.slug === 'asa-sul-all-stars';
           const isVice = eq.slug === 'mentirinhas-fp';
-          const isSemi = eq.slug === 'politeama';
+          const isSemi = eq.slug === 'politeama' || eq.slug === 'adb-b';
+
+          const statusLabel = isCampeao
+            ? 'Bicampeão'
+            : isVice
+              ? 'Vice-campeão'
+              : isSemi
+                ? 'Semifinalista'
+                : null;
 
           return (
             <Link
               key={eq.id}
               href={`/equipes/${eq.slug}`}
-              className={`bg-[#121215]/90 hover:bg-[#18181D] rounded-3xl p-6 transition-all duration-200 group flex flex-col items-center text-center space-y-4 shadow-lg shadow-black/40 relative overflow-hidden ${
+              className={`bg-[#0D1B34] hover:bg-[#13264A] rounded-2xl p-5 transition-colors group flex flex-col justify-between gap-5 border ${
                 isCampeao
-                  ? 'border-2 border-[#FFD60A]/40 shadow-yellow-500/10 hover:border-[#FFD60A]/70'
-                  : 'border border-white/[0.08] hover:border-white/[0.18]'
+                  ? 'border-[#60A5FA]/20 border-t-2 border-t-[#FFD60A]'
+                  : 'border-[#60A5FA]/15'
               }`}
             >
-              {isCampeao && (
-                <div className="absolute top-3 right-3 bg-[#FFD60A] text-black text-[9px] font-black px-2 py-0.5 rounded-full flex items-center space-x-0.5 shadow-md">
-                  <Star className="w-2.5 h-2.5 fill-black text-black" />
-                  <span>BICAMPEÃO</span>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 flex items-center justify-center flex-shrink-0">
+                  {eq.escudoUrl ? (
+                    <img
+                      src={eq.escudoUrl}
+                      alt={eq.nome}
+                      className="w-14 h-14 max-w-full max-h-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-[#0A162C] border border-[#60A5FA]/20 flex items-center justify-center font-bold text-white text-sm">
+                      <span>{eq.nomeCurto.substring(0, 2).toUpperCase()}</span>
+                    </div>
+                  )}
                 </div>
-              )}
 
-              {isVice && (
-                <div className="absolute top-3 right-3 bg-white/10 text-white text-[9px] font-bold px-2 py-0.5 rounded-full border border-white/20">
-                  <span>VICE-CAMPEÃO 🥈</span>
+                <div className="min-w-0">
+                  {statusLabel && (
+                    <p
+                      className={`text-[10px] font-bold uppercase tracking-[0.16em] mb-0.5 ${
+                        isCampeao ? 'text-[#FFD60A]' : 'text-[#93B4E8]'
+                      }`}
+                    >
+                      {statusLabel}
+                    </p>
+                  )}
+                  <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight text-white group-hover:text-[#FFD60A] transition-colors leading-tight truncate">
+                    {eq.nome}
+                  </h2>
                 </div>
-              )}
-
-              {isSemi && (
-                <div className="absolute top-3 right-3 bg-[#0A84FF]/15 text-[#0A84FF] text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#0A84FF]/30">
-                  <span>SEMIFINALISTA 🥉</span>
-                </div>
-              )}
-
-              <div className="w-20 h-20 flex items-center justify-center font-bold text-white text-lg group-hover:scale-105 transition-transform duration-200">
-                {eq.escudoUrl ? (
-                  <img src={eq.escudoUrl} alt={eq.nome} className="w-18 h-18 max-w-full max-h-full object-contain drop-shadow-md" />
-                ) : (
-                  <div className="w-16 h-16 rounded-3xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center">
-                    <span>{eq.nomeCurto.substring(0, 2).toUpperCase()}</span>
-                  </div>
-                )}
               </div>
 
-              <div>
-                <h3 className={`font-bold text-base tracking-tight-apple transition-colors ${
-                  isCampeao ? 'text-[#FFD60A]' : 'text-white group-hover:text-[#0A84FF]'
-                }`}>
-                  {eq.nome}
-                </h3>
-              </div>
-
-              <div className="flex items-center justify-between w-full pt-4 border-t border-white/[0.06] text-xs">
-                <span className="bg-white/[0.06] text-white font-semibold px-2.5 py-0.5 rounded-full border border-white/[0.08]">
-                  Grupo {eq.grupo}
-                </span>
-                <span className="text-[#86868B] font-medium flex items-center space-x-1">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{eq.totalAtletas} Atletas</span>
-                </span>
+              <div className="flex items-center justify-between pt-3.5 border-t border-[#60A5FA]/15 text-xs">
+                <span className="font-semibold text-[#D7E3F5]">Grupo {eq.grupo}</span>
+                <span className="text-[#93B4E8]">{eq.totalAtletas} atletas</span>
               </div>
             </Link>
           );
@@ -85,4 +86,3 @@ export default async function EquipesPage() {
     </div>
   );
 }
-
